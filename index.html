@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="강원대학교 식품공정공학연구실 윤원병">
+<title>가열살균 실험실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: lab bench (same system as 열전달 실험실 1·2·3·4). Condition rail on the left; live view, worked steps and practice stacked on the right. */
+:root{
+  --bg:#f1f4f6; --panel:#ffffff; --panel-2:#e9eef2; --scene:#f6f9fb; --ink:#15212b; --muted:#566475; --line:#d3dbe3;
+  --accent:#0a6a84; --accent-ink:#ffffff; --accent-soft:#d6ecf2; --good:#2a7a3b; --bad:#b42828; --warn:#9a5600;
+  --hot:#d64545; --cold:#2b6cb0;
+  --font-sans:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e141a; --panel:#151d25; --panel-2:#1c2630; --scene:#111921; --ink:#e4ecf3; --muted:#93a2b3; --line:#293644;
+  --accent:#4cc0dc; --accent-ink:#06222b; --accent-soft:#12323d; --good:#5ccf72; --bad:#ff7070; --warn:#f0a94c; --hot:#ff7a6e; --cold:#6aa8f0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e141a; --panel:#151d25; --panel-2:#1c2630; --scene:#111921; --ink:#e4ecf3; --muted:#93a2b3; --line:#293644;
+  --accent:#4cc0dc; --accent-ink:#06222b; --accent-soft:#12323d; --good:#5ccf72; --bad:#ff7070; --warn:#f0a94c; --hot:#ff7a6e; --cold:#6aa8f0; color-scheme:dark}
+html{font-size:15px}
+html.big{font-size:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans);line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+h1,h2,h3{margin:0;text-wrap:balance}
+.wrap{max-width:1360px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
+.logo{width:38px;height:38px;border-radius:9px;flex:none;background:conic-gradient(from 200deg,#2b6cb0,#22a6c7,#f2c94c,#f2994a,#d64545,#2b6cb0)}
+.brand h1{font-size:1.3rem;font-weight:700;letter-spacing:-.01em}
+.brand .sub{margin:0;color:var(--muted);font-size:.86rem}
+.brand .author{margin:0;color:var(--accent);font-size:.8rem;font-weight:500}
+.tabs{display:flex;gap:4px;background:var(--panel-2);padding:4px;border-radius:10px;max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:7px 11px;border-radius:7px;font:600 .88rem var(--font-sans);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.tabs button .n{font:600 .72rem var(--font-mono);opacity:.7;margin-right:3px}
+button{font-family:var(--font-sans)}
+.ghost{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;font-weight:500;cursor:pointer}
+.ghost[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.primary{border:0;background:var(--accent);color:var(--accent-ink);padding:9px 16px;border-radius:8px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:18px 48px}
+@media (max-width:640px){.top{position:static}}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.rail,.stage{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card h3{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:10px}
+.card h2{font-size:1.08rem;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card p{margin:0 0 8px;max-width:76ch}
+.step-tag{font:600 .74rem var(--font-mono);color:var(--accent-ink);background:var(--accent);padding:2px 8px;border-radius:999px;letter-spacing:.04em}
+.step-tag.alt{background:var(--panel-2);color:var(--ink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--panel-2);padding:4px;border-radius:9px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:7px 6px;border-radius:6px;font-weight:600;cursor:pointer;font-size:.86rem}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:.84rem;cursor:pointer}
+.chips button:hover,.chips button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.fields{display:grid;gap:10px;margin-top:10px}
+.fields.two{grid-template-columns:1fr 1fr}
+.f{display:grid;gap:4px;font-size:.86rem;color:var(--muted);min-width:0}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;background:var(--panel);overflow:hidden;min-width:0}
+.in input{width:100%;min-width:0;border:0;background:transparent;color:var(--ink);padding:6px 8px;font:500 .92rem var(--font-mono);font-variant-numeric:tabular-nums}
+.in em{font-style:normal;color:var(--muted);font-size:.78rem;padding:0 8px 0 2px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{width:100%;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);padding:7px 8px;font:500 .92rem var(--font-sans)}
+textarea.data{width:100%;min-height:170px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);padding:8px;font:500 .86rem/1.5 var(--font-mono);resize:vertical}
+.mut{color:var(--muted)}
+.cap{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+canvas{display:block;width:100%;border-radius:9px;background:var(--scene)}
+.scene-bar{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-top:8px;font-size:.8rem;color:var(--muted)}
+.scene-bar input[type=range]{flex:1 1 180px;width:auto}
+.legend{display:flex;align-items:center;gap:8px;font-family:var(--font-mono)}
+.legend i{display:block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b6cb0,#22a6c7,#f2c94c,#f2994a,#d64545)}
+.scene-bar .ghost{padding:4px 10px;font-size:.8rem}
+.lk{display:inline-flex;align-items:center;gap:6px}
+.lk s{display:inline-block;width:22px;height:0;border-top:2.5px solid currentColor;text-decoration:none}
+.lk s.d{border-top-style:dashed}
+.lk b{display:inline-block;width:12px;height:12px;border-radius:3px;background:currentColor;opacity:.35}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 12px;min-width:0}
+.tile span{display:block;font-size:.76rem;color:var(--muted);letter-spacing:.03em}
+.tile b{display:block;font:600 1.22rem var(--font-mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile small{color:var(--muted);font-size:.76rem}
+.tile.key{background:var(--accent-soft);border-color:transparent}
+.steps{margin:0;padding-left:1.3em;display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.steps li{padding-left:4px;min-width:0}
+.steps li>b:first-child{display:block;font-size:.88rem;margin-bottom:2px}
+.eq{font-family:var(--font-mono);font-size:.9rem;overflow-x:auto}
+.formula{display:block;max-width:100%;background:var(--accent-soft);border-left:3px solid var(--accent);padding:7px 12px;border-radius:0 7px 7px 0;font:500 .95rem var(--font-mono);margin:5px 0;overflow-x:auto;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.15}
+.fr>span:last-child{border-top:1px solid currentColor;padding-top:1px}
+.notes{display:grid;gap:6px;margin-top:10px}
+.note{font-size:.84rem;padding:6px 10px;border-radius:7px;background:var(--panel-2)}
+.note.warn{color:var(--warn)}
+.note.good{color:var(--good)}
+.note.bad{color:var(--bad)}
+.cmp{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right;vertical-align:top;white-space:nowrap}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp th{color:var(--muted);font-weight:600;font-size:.78rem;position:sticky;top:0;background:var(--panel)}
+.cmp td{font-family:var(--font-mono)}
+.cmp tr.hl td{background:var(--accent-soft)}
+.tablebox{overflow:auto;max-height:340px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.two-col{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;font-size:.88rem;margin:0}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0}
+/* practice + game */
+.prob p{margin:0 0 8px;max-width:68ch}
+.ptitle{font-size:1.05rem;margin:2px 0 6px}
+.tag{display:inline-block;font-size:.74rem;letter-spacing:.06em;color:var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:999px;font-weight:600}
+.givens{margin:8px 0 12px;padding:0;list-style:none;display:grid;gap:4px;font-family:var(--font-mono);font-size:.86rem}
+.givens li{padding:4px 10px;background:var(--panel-2);border-radius:6px;overflow-x:auto}
+.stagebox{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.ask{font-weight:600;margin-bottom:8px;display:block}
+.choices{display:grid;gap:6px}
+.choices button{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 12px;font:500 .9rem var(--font-sans);cursor:pointer}
+.choices button.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent);opacity:1}
+.choices button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.ansrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ansrow .in{width:220px;max-width:100%}
+.fb{min-height:1.4em;margin-top:8px;font-weight:600}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}.fb.hint{color:var(--muted);font-weight:500}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.psol{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.pchart{margin-top:6px}
+.score{display:flex;gap:16px;font-family:var(--font-mono);font-size:.9rem;flex-wrap:wrap}
+.score b{color:var(--accent)}
+.game-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:16px;align-items:start}
+@media (max-width:980px){.game-grid{grid-template-columns:minmax(0,1fr)}}
+.sheet{display:grid;gap:8px;font-size:.88rem}
+.sheet div{border-bottom:1px dashed var(--line);padding-bottom:6px}
+.sheet b{display:block;font-size:.8rem;color:var(--muted);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <div class="brand"><div class="logo" aria-hidden="true"></div><div>
+    <h1>가열살균 실험실</h1>
+    <p class="sub">미생물 사멸 속도 · D값 · z값 · F₀ · 치사율 · 열침투 곡선 · 일반법과 공식법</p>
+    <p class="author">작성자: 강원대학교 식품공정공학연구실 윤원병</p>
+  </div></div>
+  <nav class="tabs" role="tablist" aria-label="화면">
+    <button role="tab" data-view="kill" aria-selected="true"><span class="n">1</span>사멸 곡선</button>
+    <button role="tab" data-view="dval" aria-selected="false"><span class="n">2</span>D값</button>
+    <button role="tab" data-view="zval" aria-selected="false"><span class="n">3</span>z값</button>
+    <button role="tab" data-view="f0" aria-selected="false"><span class="n">4</span>F₀ · 살균시간</button>
+    <button role="tab" data-view="ea" aria-selected="false"><span class="n">5</span>활성화에너지</button>
+    <button role="tab" data-view="lr" aria-selected="false"><span class="n">6</span>치사율</button>
+    <button role="tab" data-view="hp" aria-selected="false"><span class="n">7</span>열침투 곡선</button>
+    <button role="tab" data-view="gm" aria-selected="false"><span class="n">8</span>일반법</button>
+    <button role="tab" data-view="fm" aria-selected="false"><span class="n">9</span>공식법</button>
+    <button role="tab" data-view="game" aria-selected="false">챌린지</button>
+  </nav>
+  <button id="bigBtn" class="ghost" aria-pressed="false">크게 보기</button>
+</div></header>
+
+<main class="wrap">
+<!-- ================= 1. KILL CURVE ================= -->
+<section id="view-kill">
+  <div class="grid">
+    <aside class="rail">
+      <div class="card"><h3>미생물 불러오기</h3><div class="chips" id="kOrgs"></div><p class="cap">교육용 대표값입니다. 균주, 식품 성분, pH에 따라 문헌값이 다릅니다.</p></div>
+      <div class="card"><h3>내열성 (기준 온도에서)</h3><div class="fields two" id="kRes"></div></div>
+      <div class="card"><h3>가열 조건</h3><div class="fields two" id="kCond"></div>
+        <label class="f" for="kTr" style="margin-top:10px">가열 온도 T 조절 <input id="kTr" type="range" min="90" max="135" step="0.5" value="115"></label></div>
+    </aside>
+    <div class="stage">
+      <div class="card">
+        <canvas id="kScene" aria-label="가열 중 포자가 죽어 가는 모습과 생존 곡선"></canvas>
+        <div class="scene-bar">
+          <button class="ghost" id="kPlay" aria-pressed="true">일시정지</button>
+          <input id="kTime" type="range" min="0" max="1000" value="0" aria-label="가열 시간">
+          <span id="kTlab" style="font-family:var(--font-mono)"></span>
+        </div>
+      </div>
+      <div class="tiles" id="kTiles"></div>
+      <div class="card">
+        <h2><span class="step-tag">개념 1</span><span>미생물의 열 사멸은 1차 반응이다</span></h2>
+        <p>일정한 온도에서 단위 시간 동안 죽는 미생물 수는 그 순간 살아 있는 수에 비례합니다. 1분 동안 90 %가 죽는다면 100만 마리 중 90만, 10만 마리 중 9만이 죽습니다. 죽는 <b>비율</b>이 일정하므로 1차 반응식으로 씁니다.</p>
+        <span class="formula">−<span class="fr"><span>dN</span><span>dt</span></span> = k N &nbsp;&nbsp;→&nbsp;&nbsp; ln<span class="fr"><span>N</span><span>N<sub>0</sub></span></span> = −k t &nbsp;&nbsp;→&nbsp;&nbsp; log N = log N<sub>0</sub> − <span class="fr"><span>k</span><span>2.303</span></span> t</span>
+        <ol class="steps">
+          <li><b>N 대 t (보통 눈금)</b>지수함수로 줄어드는 곡선입니다. 처음에 급격히 줄고 뒤로 갈수록 거의 0처럼 보여서 "언제 다 죽었는지" 판단할 수 없습니다.</li>
+          <li><b>log N 대 t (반대수 눈금)</b>직선이 됩니다. 이것이 <b>가열 사멸 곡선</b>(생존 곡선, survivor curve)입니다. 기울기는 −k/2.303 이고, 기울기가 일정하다는 것은 한 자리 수(1 log)가 줄어드는 데 걸리는 시간이 항상 같다는 뜻입니다.</li>
+          <li><b>미생물은 0이 되지 않는다</b>log N은 직선을 따라 계속 내려가 음수가 됩니다. log N = −3은 "용기 1000개 중 1개에 살아남은 균이 있을 확률"로 해석합니다. 그래서 살균은 "완전히 0"이 아니라 <b>확률</b>로 설계합니다.</li>
+        </ol>
+      </div>
+      <div class="card"><h2><span class="step-tag">계산</span><span>지금 조건에서</span></h2><ol class="steps" id="kWork"></ol><div class="notes" id="kNotes"></div></div>
+      <div class="card"><h2><span class="step-tag alt">연습</span><span>생존 수와 속도 상수</span></h2><div id="kPrac"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2. D VALUE ================= -->
+<section id="view-dval" hidden>
+  <div class="grid">
+    <aside class="rail">
+      <div class="card"><h3>가상 실험 조건</h3><div class="fields two" id="dGen"></div>
+        <div class="btns" style="margin-top:12px"><button class="primary" id="dNew">새 실험 데이터</button></div>
+        <p class="cap">참값 D로 데이터를 만들고 측정 오차를 더합니다. 학생은 데이터만 보고 D를 구합니다.</p></div>
+      <div class="card"><h3>측정 데이터 (시간 min, 생존 수 CFU/mL)</h3>
+        <textarea class="data" id="dData" spellcheck="false" aria-label="시간과 생존 수 데이터"></textarea>
+        <p class="cap">한 줄에 "시간, 생존 수". 실제 실험값을 붙여 넣어도 됩니다. 예: 4, 3.2e5</p></div>
+      <div class="card"><h3>두 점 법에 쓸 점</h3><div class="fields two"><label class="f">첫째 점<select id="dI1"></select></label><label class="f">둘째 점<select id="dI2"></select></label></div></div>
+    </aside>
+    <div class="stage">
+      <div class="card"><canvas id="dScene" aria-label="반대수 눈금의 생존 곡선과 D값"></canvas>
+        <div class="scene-bar"><span class="lk" style="color:var(--accent)"><s></s>회귀 직선</span><span class="lk" style="color:var(--hot)"><s class="d"></s>두 점 법</span><span>삼각형의 밑변이 한 log 주기 = D</span></div></div>
+      <div class="tiles" id="dTiles"></div>
+      <div class="card">
+        <h2><span class="step-tag">개념</span><span>D값 (decimal reduction time)</span></h2>
+        <p>D값은 <b>일정한 온도에서 미생물 수를 1/10로 (90 % 사멸) 줄이는 데 걸리는 시간</b>입니다. 생존 곡선에서 한 log 주기를 지나는 시간이며 기울기의 역수입니다. 온도를 함께 적어 D<sub>121.1</sub> = 0.21 min 처럼 씁니다.</p>
+        <span class="formula">D = <span class="fr"><span>t<sub>2</sub> − t<sub>1</sub></span><span>log N<sub>1</sub> − log N<sub>2</sub></span></span> = −<span class="fr"><span>1</span><span>기울기</span></span> = <span class="fr"><span>2.303</span><span>k</span></span></span>
+        <ol class="steps">
+          <li><b>D가 크면</b>그 온도에서 잘 죽지 않는 내열성 균입니다. 같은 균도 온도가 높으면 D가 작아집니다.</li>
+          <li><b>t 분 가열하면 몇 log 줄어드나</b>log(N<sub>0</sub>/N) = t / D. 가열 시간 t를 D의 몇 배로 주었는지가 곧 감소한 자릿수입니다.</li>
+          <li><b>두 점 법과 회귀</b>두 점만 쓰면 측정 오차가 그대로 D에 들어갑니다. 여러 점을 최소제곱법으로 직선 맞춤하면 오차가 평균되어 더 믿을 만합니다.</li>
+        </ol>
+      </div>
+      <div class="card"><h2><span class="step-tag">계산</span><span>데이터에서 D 구하기</span></h2><ol class="steps" id="dWork"></ol><div class="notes" id="dNotes"></div></div>
+      <div class="card"><h2><span class="step-tag alt">연습</span><span>D값 계산</span></h2><div id="dPrac"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. Z VALUE ================= -->
+<section id="view-zval" hidden>
+  <div class="grid">
+    <aside class="rail">
+      <div class="card"><h3>가상 실험 조건</h3><div class="fields two" id="zGen"></div>
+        <div class="btns" style="margin-top:12px"><button class="primary" id="zNew">새 실험 데이터</button></div></div>
+      <div class="card"><h3>온도별 D값 (온도 °C, D min)</h3>
+        <textarea class="data" id="zData" spellcheck="false" aria-label="온도와 D값 데이터"></textarea>
+        <p class="cap">D값 탭에서 온도마다 구한 D를 모은 표라고 생각하세요.</p></div>
+      <div class="card"><h3>다른 온도에서 D 읽기</h3><div class="fields two" id="zAsk"></div></div>
+    </aside>
+    <div class="stage">
+      <div class="card"><canvas id="zScene" aria-label="온도에 대한 log D 직선과 z값"></canvas>
+        <div class="scene-bar"><span class="lk" style="color:var(--accent)"><s></s>열저항 곡선 (log D 대 T)</span><span class="lk" style="color:var(--hot)"><s class="d"></s>D를 읽는 위치</span></div></div>
+      <div class="tiles" id="zTiles"></div>
+      <div class="card">
+        <h2><span class="step-tag">개념</span><span>z값: D값을 1/10로 만드는 온도 상승폭</span></h2>
+        <p>여러 온도에서 D값을 구해 log D를 온도에 대해 그리면 직선이 됩니다 (열저항 곡선, thermal resistance curve 또는 phantom TDT curve). 이 직선이 한 log 주기를 지나는 데 필요한 온도 차가 <b>z값</b>입니다.</p>
+        <span class="formula">z = <span class="fr"><span>T<sub>2</sub> − T<sub>1</sub></span><span>log D<sub>1</sub> − log D<sub>2</sub></span></span> &nbsp;&nbsp;&nbsp; D<sub>T</sub> = D<sub>ref</sub> × 10<sup>(T<sub>ref</sub> − T)/z</sup></span>
+        <ol class="steps">
+          <li><b>z가 작으면</b>온도에 민감합니다. z = 10 °C인 포자는 10 °C 올리면 10배, 20 °C 올리면 100배 빨리 죽습니다.</li>
+          <li><b>대표값</b>세균 포자 z ≈ 10 °C, 영양세포 4 ~ 8 °C, 비타민·색·조직 같은 품질 인자 20 ~ 40 °C 정도입니다. 이 차이 때문에 고온 단시간(HTST) 살균이 품질에 유리합니다 (활성화에너지 탭).</li>
+          <li><b>F₀의 기준</b>통조림 살균에서는 C. botulinum 포자를 기준으로 T<sub>ref</sub> = 121.1 °C (250 °F), z = 10 °C (18 °F)를 표준으로 씁니다.</li>
+        </ol>
+      </div>
+      <div class="card"><h2><span class="step-tag">계산</span><span>데이터에서 z 구하기</span></h2><ol class="steps" id="zWork"></ol><div class="notes" id="zNotes"></div></div>
+      <div class="card"><h2><span class="step-tag alt">연습</span><span>z값 계산</span></h2><div id="zPrac"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. F0 ================= -->
+<section id="view-f0" hidden>
+  <div class="grid">
+    <aside class="rail">
+      <div class="card"><h3>목표 미생물</h3><div class="chips" id="sOrgs"></div><div class="fields two" id="sRes"></div></div>
+      <div class="card"><h3>감소지수 n 정하기</h3><div class="seg" id="sMode"></div><div class="fields two" id="sN"></div></div>
+      <div class="card"><h3>다른 온도로 환산</h3><div class="fields two" id="sT"></div>
+        <label class="f" for="sTr" style="margin-top:10px">살균 온도 조절 <input id="sTr" type="range" min="100" max="140" step="0.5" value="115"></label></div>
+    </aside>
+    <div class="stage">
+      <div class="card"><canvas id="sScene" aria-label="감소지수와 F값, 가열치사시간 곡선"></canvas>
+        <div class="scene-bar"><span class="lk" style="color:var(--accent)"><s></s>TDT 곡선 (F)</span><span class="lk" style="color:var(--muted)"><s class="d"></s>열저항 곡선 (D)</span><span>두 직선은 평행하며 세로 간격이 n (log 단위)</span></div></div>
+      <div class="tiles" id="sTiles"></div>
+      <div class="card">
+        <h2><span class="step-tag">개념 1</span><span>감소지수 n과 F값</span></h2>
+        <p>살균의 목표는 "몇 자리 수를 줄일 것인가"입니다. 이 자릿수를 <b>감소지수 n</b> (reduction exponent)이라 합니다. 1 log 줄이는 데 D분이 걸리므로 n log 줄이는 데는 n·D분이 필요합니다. 이 시간을 그 온도의 <b>F값</b>이라 합니다.</p>
+        <span class="formula">n = log N<sub>0</sub> − log N = log<span class="fr"><span>N<sub>0</sub></span><span>N</span></span> &nbsp;&nbsp;&nbsp; F<sub>T</sub> = n · D<sub>T</sub></span>
+        <ol class="steps">
+          <li><b>12D 개념</b>저산성 통조림(pH &gt; 4.6)은 C. botulinum 포자를 10<sup>12</sup>분의 1로 줄이도록 설계합니다. D<sub>121.1</sub> = 0.21 min 이면 F₀ = 12 × 0.21 = 2.52 min 입니다. 이것이 최소 살균값(botulinum cook)입니다.</li>
+          <li><b>부패 확률로 보는 n</b>용기당 포자가 N<sub>0</sub>개이고 허용하는 부패 확률이 10<sup>−x</sup>이면 n = log N<sub>0</sub> + x 입니다. N은 1보다 작은 "확률"이 됩니다.</li>
+          <li><b>부패균 기준</b>C. botulinum은 안전 기준이고, 실제 공정은 더 내열성인 부패균(PA 3679 등)에 대해 5D 안팎을 확보하도록 F₀를 더 크게 잡는 경우가 많습니다.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2><span class="step-tag">개념 2</span><span>F₀값과 가열치사시간(TDT) 곡선</span></h2>
+        <p><b>F₀값</b>은 121.1 °C, z = 10 °C를 기준으로 한 F값입니다. "이 살균은 121.1 °C에서 몇 분 가열한 것과 같은 효과인가"를 나타내는 공통 단위입니다. 다른 온도에서는 z값을 이용해 같은 효과를 내는 시간으로 환산합니다.</p>
+        <span class="formula">F<sub>T</sub> = F₀ × 10<sup>(121.1 − T)/z</sup> &nbsp;&nbsp;&nbsp; (T에서 F<sub>T</sub>분 가열 ≡ 121.1 °C에서 F₀분 가열)</span>
+        <p>온도마다 같은 살균 효과(n log 감소)를 내는 시간을 이으면 <b>가열치사시간 곡선</b> (thermal death time curve)이 됩니다. 열저항 곡선(D)을 위로 n log 만큼 평행 이동한 직선이며 기울기는 −1/z 입니다.</p>
+      </div>
+      <div class="card"><h2><span class="step-tag">계산</span><span>살균 시간 설정</span></h2><ol class="steps" id="sWork"></ol><div class="notes" id="sNotes"></div></div>
+      <div class="card"><h2><span class="step-tag alt">연습</span><span>n, F₀, 환산 시간</span></h2><div id="sPrac"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5. Ea ================= -->
+<section id="view-ea" hidden>
+  <div class="grid">
+    <aside class="rail">
+      <div class="card"><h3>대상 불러오기</h3><div class="chips" id="eSets"></div><p class="cap">대표값입니다.</p></div>
+      <div class="card"><h3>입력할 값</h3><div class="seg" id="eMode"></div><div class="fields two" id="eIn"></div></div>
+      <div class="card"><h3>온도 범위</h3><div class="fields two" id="eRange"></div><p class="cap">z와 E<sub>a</sub>의 환산은 어떤 온도 구간을 보느냐에 따라 조금 달라집니다.</p></div>
+    </aside>
+    <div class="stage">
+      <div class="card"><canvas id="eScene" aria-label="Arrhenius 식과 z값 모델의 비교"></canvas>
+        <div class="scene-bar"><span class="lk" style="color:var(--accent)"><s></s>Arrhenius 식</span><span class="lk" style="color:var(--hot)"><s class="d"></s>z값 모델 (T<sub>ref</sub>에서 맞춤)</span><span class="lk" style="color:#7a9a1c"><b></b>환산에 쓴 온도 구간</span></div></div>
+      <div class="tiles" id="eTiles"></div>
+      <div class="card">
+        <h2><span class="step-tag">개념</span><span>Arrhenius 식에서 z값 관계 유도</span></h2>
+        <p>화학 반응 속도론에서는 속도 상수의 온도 의존성을 Arrhenius 식으로 나타냅니다. 미생물 사멸도 1차 반응이므로 같은 식을 쓸 수 있습니다.</p>
+        <span class="formula">k = A·exp(−E<sub>a</sub>/RT) &nbsp;&nbsp;&nbsp; ln k = ln A − <span class="fr"><span>E<sub>a</sub></span><span>R</span></span>·<span class="fr"><span>1</span><span>T</span></span></span>
+        <ol class="steps">
+          <li><b>두 온도의 비</b>D = 2.303/k 이므로 log(D<sub>1</sub>/D<sub>2</sub>) = log(k<sub>2</sub>/k<sub>1</sub>) = <span class="fr"><span>E<sub>a</sub></span><span>2.303R</span></span>(<span class="fr"><span>1</span><span>T<sub>1</sub></span></span> − <span class="fr"><span>1</span><span>T<sub>2</sub></span></span>) = <span class="fr"><span>E<sub>a</sub></span><span>2.303R</span></span>·<span class="fr"><span>T<sub>2</sub> − T<sub>1</sub></span><span>T<sub>1</sub>T<sub>2</sub></span></span></li>
+          <li><b>한 log 주기 = z</b>D<sub>1</sub>/D<sub>2</sub> = 10 이 되는 온도 차가 z 이므로 좌변이 1 이고 T<sub>2</sub> − T<sub>1</sub> = z 입니다.<span class="formula">z = <span class="fr"><span>2.303 R T<sub>1</sub> T<sub>2</sub></span><span>E<sub>a</sub></span></span> ≈ <span class="fr"><span>2.303 R T<sub>ref</sub><sup>2</sup></span><span>E<sub>a</sub></span></span> &nbsp; (T는 절대온도 K)</span></li>
+          <li><b>두 모델의 차이</b>Arrhenius는 1/T에 대해 직선, z 모델은 T에 대해 직선입니다. 살균 온도 범위(대략 ±10 °C)에서는 거의 같지만 범위가 넓어지면 차이가 커집니다. 그래프에서 확인하세요.</li>
+          <li><b>의미</b>E<sub>a</sub>가 클수록 z가 작고 온도에 민감합니다. 포자(E<sub>a</sub> ≈ 300 kJ/mol)는 비타민·색(E<sub>a</sub> ≈ 80 ~ 120 kJ/mol)보다 온도를 올렸을 때 훨씬 빨리 죽으므로, 고온 단시간 처리는 같은 살균 효과에서 품질 손실이 작습니다.</li>
+        </ol>
+      </div>
+      <div class="card"><h2><span class="step-tag">계산</span><span>지금 값으로</span></h2><ol class="steps" id="eWork"></ol><div class="notes" id="eNotes"></div></div>
+      <div class="card"><h2><span class="step-tag alt">연습</span><span>E<sub>a</sub> ↔ z 환산</span></h2><div id="ePrac"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6. LETHAL RATE ================= -->
+<section id="view-lr" hidden>
+  <div class="grid">
+    <aside class="rail">
+      <div class="card"><h3>치사율 계산</h3><div class="fields two" id="lIn"></div>
+        <label class="f" for="lTr" style="margin-top:10px">온도 조절 <input id="lTr" type="range" min="95" max="135" step="0.5" value="115"></label></div>
+      <div class="card"><h3>제품 중심 온도 이력 (예시)</h3><div class="fields two" id="lProf"></div>
+        <p class="cap">가열: T = T<sub>R</sub> − (T<sub>R</sub> − T<sub>0</sub>)·j·10<sup>−t/f</sup> (j = 1.6), 냉각도 같은 꼴(j = 1.41)로 근사한 예시 곡선입니다. 실제 캔 속 온도는 열침투 탭에서 계산합니다.</p></div>
+    </aside>
+    <div class="stage">
+      <div class="tiles" id="lTiles"></div>
+      <div class="card"><h2><span class="step-tag">그림 1</span><span>온도에 따른 치사율</span></h2>
+        <canvas id="lScene1" aria-label="온도에 따른 치사율 곡선"></canvas>
+        <div class="scene-bar"><span class="lk" style="color:var(--accent)"><s></s>지금 z</span><span class="lk" style="color:var(--muted)"><s class="d"></s>z = 8, 12 °C 비교</span></div></div>
+      <div class="card">
+        <h2><span class="step-tag">개념</span><span>치사율 (lethal rate)</span></h2>
+        <p>온도 T에서 1분 가열한 효과가 121.1 °C에서 몇 분 가열한 것과 같은지를 나타내는 값이 <b>치사율 L</b>입니다. 단위는 (121.1 °C에서의 분)/(T에서의 분) 이므로 무차원입니다.</p>
+        <span class="formula">L = 10<sup>(T − 121.1)/z</sup> = <span class="fr"><span>D<sub>121.1</sub></span><span>D<sub>T</sub></span></span> &nbsp;&nbsp;&nbsp; F₀ = ∫<sub>0</sub><sup>t</sup> L dt = ∫<sub>0</sub><sup>t</sup> 10<sup>(T(t) − 121.1)/z</sup> dt</span>
+        <ol class="steps">
+          <li><b>121.1 °C에서 L = 1</b>111.1 °C에서는 0.1 (10분 가열해야 121.1 °C 1분과 같음), 101.1 °C에서는 0.01 입니다. 100 °C 아래는 포자 살균에 거의 기여하지 않습니다.</li>
+          <li><b>시간–치사율 곡선</b>제품 온도가 시간에 따라 변하면 L도 매 순간 변합니다. L을 시간에 대해 그리면 곡선 아래 면적이 그 공정의 F₀입니다. 이것이 일반법의 원리입니다.</li>
+          <li><b>냉각 중에도 살균된다</b>온도가 높게 남아 있는 냉각 초기의 면적도 F₀에 더해집니다. 큰 용기일수록 이 몫이 큽니다.</li>
+        </ol>
+      </div>
+      <div class="card"><h2><span class="step-tag">표</span><span>온도별 치사율</span></h2><div class="tablebox" id="lTable"></div></div>
+      <div class="card"><h2><span class="step-tag">그림 2</span><span>시간–온도 곡선과 시간–치사율 곡선</span></h2>
+        <canvas id="lScene2" aria-label="시간에 따른 온도와 치사율, 곡선 아래 면적"></canvas>
+        <div class="scene-bar"><span class="lk" style="color:var(--hot)"><s></s>제품 온도 (왼쪽 축)</span><span class="lk" style="color:var(--accent)"><s></s>치사율 L (오른쪽 축)</span><span class="lk" style="color:var(--accent)"><b></b>면적 = F₀</span><button class="ghost" id="lReplay">다시 그리기</button></div></div>
+      <div class="card"><h2><span class="step-tag">계산</span><span>지금 값으로</span></h2><ol class="steps" id="lWork"></ol></div>
+      <div class="card"><h2><span class="step-tag alt">연습</span><span>치사율과 F₀</span></h2><div id="lPrac"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. HEAT PENETRATION ================= -->
+<section id="view-hp" hidden>
+  <div class="grid">
+    <aside class="rail">
+      <div class="card"><h3>제품 예제</h3><div class="chips" id="hPresets"></div></div>
+      <div class="card"><h3>용기와 열전달 방식</h3>
+        <label class="f">캔 규격 (지름 × 높이)<select id="hCan"></select></label>
+        <div class="seg" id="hMode" style="margin-top:10px"></div>
+        <div class="fields two" id="hProd"></div></div>
+      <div class="card"><h3>온도</h3><div class="fields two" id="hTemp"></div></div>
+      <div class="card"><h3>레토르트 운전 시간</h3><div class="fields two" id="hTime"></div>
+        <p class="cap">승온시간(CUT) 동안 레토르트 온도는 직선으로 오르고, 유지 후 냉각수로 바꿉니다. 용기 표면 = 레토르트 온도로 가정합니다 (증기 응축).</p></div>
+    </aside>
+    <div class="stage">
+      <div class="card">
+        <canvas id="hScene" aria-label="레토르트 속 캔 단면의 온도 분포와 열침투 곡선"></canvas>
+        <div class="scene-bar">
+          <button class="ghost" id="hPlay" aria-pressed="true">일시정지</button>
+          <input id="hTimeR" type="range" min="0" max="1000" value="0" aria-label="공정 시간">
+          <span id="hTlab" style="font-family:var(--font-mono)"></span>
+          <span class="legend"><span id="hLo"></span><i></i><span id="hHi"></span></span>
+        </div>
+      </div>
+      <div class="tiles" id="hTiles"></div>
+      <div class="card">
+        <h2><span class="step-tag">개념 1</span><span>냉점 (cold point, slowest heating point)</span></h2>
+        <p>용기 속 식품은 바깥부터 데워집니다. 가열 중 온도가 가장 늦게 올라가는 곳을 <b>냉점</b>이라 하고, 살균 설계는 냉점이 충분한 F₀를 받도록 합니다. 열침투 시험에서는 냉점에 열전대를 꽂아 온도를 측정합니다.</p>
+        <ol class="steps">
+          <li><b>전도 가열 식품</b>(호박 퓨레, 콘 크림, 참치, 육류 페이스트) 식품이 움직이지 않으므로 열이 전도로만 들어갑니다. 냉점은 용기의 <b>기하학적 중심</b>이며 가열이 매우 느립니다 (f<sub>h</sub>가 큼).</li>
+          <li><b>대류 가열 식품</b>(국물, 브라인 속 완두콩, 주스) 데워진 액체가 벽을 따라 올라가고 가운데로 내려오며 섞입니다. 온도가 비교적 고르고 빨리 오르며, 냉점은 중심축 위 <b>바닥 쪽</b>(바닥에서 높이의 약 1/4 ~ 1/3)에 생깁니다.</li>
+          <li><b>지연 (lag)</b>레토르트가 온도에 도달한 뒤에도 냉점은 한참 늦게 따라갑니다. 냉각수로 바꾼 뒤에도 냉점 온도는 잠시 더 오르거나 유지됩니다. 이 늦음이 열침투 곡선의 핵심이며 공식법의 j값으로 나타냅니다.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2><span class="step-tag">개념 2</span><span>레토르트 온도와 냉점 온도의 변화</span></h2>
+        <ol class="steps">
+          <li><b>① 승온 (come-up, CUT)</b>증기를 넣고 공기를 빼며 레토르트를 살균 온도까지 올리는 구간입니다. 이 동안에도 표면은 데워집니다.</li>
+          <li><b>② 유지 (holding)</b>레토르트를 T<sub>R</sub>로 유지합니다. 보통 "공정 시간 P<sub>t</sub>"는 레토르트가 T<sub>R</sub>에 도달한 때부터 증기를 끌 때까지를 말합니다.</li>
+          <li><b>③ 냉각 (cooling)</b>냉각수를 넣습니다. 표면은 곧 식지만 중심은 늦게 식으므로 냉각 초기에도 살균이 계속됩니다.</li>
+          <li><b>열침투 곡선</b>냉점 온도를 시간에 대해 그린 것입니다. 이 곡선이 다음 두 탭(일반법, 공식법)의 입력 데이터입니다.</li>
+        </ol>
+        <div class="notes" id="hNotes"></div>
+      </div>
+      <div class="card"><h2><span class="step-tag">계산 방법</span><span>이 시뮬레이터가 냉점 온도를 구하는 방법</span></h2><ol class="steps" id="hWork"></ol></div>
+      <div class="card"><h2><span class="step-tag alt">연습</span><span>냉점과 열침투</span></h2><div id="hPrac"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8. GENERAL METHOD ================= -->
+<section id="view-gm" hidden>
+  <div class="grid">
+    <aside class="rail">
+      <div class="card"><h3>온도–시간 데이터</h3><div class="seg" id="gmSrc"></div>
+        <p class="cap" id="gmSrcCap"></p>
+        <textarea class="data" id="gmData" spellcheck="false" aria-label="시간과 냉점 온도 데이터" hidden></textarea></div>
+      <div class="card"><h3>계산 조건</h3><div class="seg" id="gmDt"></div><div class="fields two" id="gmZ"></div></div>
+      <div class="card"><h3>공정 설계: 목표 F₀를 맞추는 가열 시간</h3><div class="fields two" id="gmTgt"></div>
+        <div class="btns" style="margin-top:12px"><button class="primary" id="gmFind">가열 시간 찾기</button><button class="ghost" id="gmApply" hidden>열침투 탭에 적용</button></div>
+        <div class="notes" id="gmFound"></div></div>
+    </aside>
+    <div class="stage">
+      <div class="card"><canvas id="gmScene" aria-label="냉점 온도와 치사율 곡선, 누적 F0"></canvas>
+        <div class="scene-bar"><span class="lk" style="color:var(--hot)"><s></s>냉점 온도</span><span class="lk" style="color:var(--muted)"><s class="d"></s>레토르트 온도</span><span class="lk" style="color:var(--accent)"><b></b>치사율 L의 면적</span><span class="lk" style="color:#7a9a1c"><s></s>누적 F₀</span></div></div>
+      <div class="tiles" id="gmTiles"></div>
+      <div class="card">
+        <h2><span class="step-tag">개념</span><span>일반법 (general method, Bigelow법)</span></h2>
+        <p>측정한 냉점의 온도–시간 데이터를 그대로 이용합니다. 각 시각의 온도를 치사율로 바꾸고 시간에 대해 적분하면 그 공정 전체의 F₀가 됩니다. 곡선의 모양에 대한 가정이 없으므로 어떤 가열 곡선에도 쓸 수 있습니다.</p>
+        <ol class="steps">
+          <li><b>① 온도–시간 데이터</b>열침투 시험에서 냉점 온도 T<sub>i</sub>를 일정한 간격 Δt로 기록합니다.</li>
+          <li><b>② 치사율로 환산</b>L<sub>i</sub> = 10<sup>(T<sub>i</sub> − 121.1)/z</sup></li>
+          <li><b>③ 면적 적분 (사다리꼴 공식)</b><span class="formula">F₀ = Σ <span class="fr"><span>L<sub>i</sub> + L<sub>i+1</sub></span><span>2</span></span> Δt &nbsp;&nbsp; (간격이 같으면 Δt·[½L<sub>0</sub> + L<sub>1</sub> + … + L<sub>n−1</sub> + ½L<sub>n</sub>])</span></li>
+          <li><b>④ 공정 판정과 설계</b>F₀가 목표값 이상이면 충분합니다. 모자라면 가열 시간을 늘려 다시 계산합니다. 냉각 구간의 면적도 반드시 포함합니다.</li>
+        </ol>
+      </div>
+      <div class="card"><h2><span class="step-tag">표</span><span>치사율과 누적 F₀</span></h2><div class="tablebox" id="gmTable"></div><div class="notes" id="gmNotes"></div></div>
+      <div class="card"><h2><span class="step-tag alt">연습</span><span>표로 F₀ 계산</span></h2><div id="gmPrac"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 9. FORMULA METHOD ================= -->
+<section id="view-fm" hidden>
+  <div class="grid">
+    <aside class="rail">
+      <div class="card"><h3>열침투 데이터</h3><p class="cap" style="margin-top:0" id="fmSrc"></p>
+        <div class="fields two" id="fmFitIn"></div>
+        <div class="btns" style="margin-top:10px"><button class="ghost" id="fmAuto">직선 구간 자동</button></div></div>
+      <div class="card"><h3>무엇을 구할까</h3><div class="seg" id="fmMode"></div><div class="fields two" id="fmIn"></div></div>
+    </aside>
+    <div class="stage">
+      <div class="card"><h2><span class="step-tag">1단계</span><span>열침투 곡선에서 f<sub>h</sub>와 j<sub>h</sub> 구하기</span></h2>
+        <canvas id="fmScene1" aria-label="반대수 열침투 곡선과 fh, jh"></canvas>
+        <div class="scene-bar"><span class="lk" style="color:var(--hot)"><s></s>T<sub>R</sub> − T (측정)</span><span class="lk" style="color:var(--accent)"><s></s>직선 맞춤</span><span class="lk" style="color:#7a9a1c"><b></b>맞춤 구간</span><span class="lk" style="color:var(--ink)"><s class="d"></s>보정 0점 (0.58·CUT)</span></div></div>
+      <div class="tiles" id="fmTiles"></div>
+      <div class="card">
+        <h2><span class="step-tag">개념</span><span>공식법 (Ball의 formula method)</span></h2>
+        <p>열침투 곡선의 직선 부분을 두 개의 파라미터로 요약하고, 미리 계산해 둔 표(f<sub>h</sub>/U – g)를 이용해 공정 시간을 바로 계산합니다. 온도 조건이 바뀌어도 열침투 시험을 다시 하지 않고 계산할 수 있다는 장점이 있습니다.</p>
+        <ol class="steps">
+          <li><b>반대수 그래프</b>log(T<sub>R</sub> − T)를 시간에 대해 그리면, 초기 지연 뒤에 직선이 됩니다: log(T<sub>R</sub> − T) = log[j<sub>h</sub>(T<sub>R</sub> − T<sub>I</sub>)] − t/f<sub>h</sub></li>
+          <li><b>f<sub>h</sub> (가열속도 인자)</b>직선이 한 log 주기를 지나는 시간 (min). 클수록 느리게 가열됩니다.</li>
+          <li><b>보정 0점</b>승온시간 중 42 %는 살균 온도에 있던 것으로 봅니다 (Ball). 그래서 증기를 넣은 뒤 0.58 × CUT 인 시점을 시간 0으로 잡습니다.</li>
+          <li><b>j<sub>h</sub> (지연 인자)</b>직선을 보정 0점까지 연장한 의사 초기 온도 T<sub>A</sub>로 j<sub>h</sub> = (T<sub>R</sub> − T<sub>A</sub>)/(T<sub>R</sub> − T<sub>I</sub>). 1보다 크면 처음에 늦게 가열되기 시작했다는 뜻입니다.</li>
+          <li><b>Ball 공식</b><span class="formula">B = f<sub>h</sub> · log<span class="fr"><span>j<sub>h</sub> I<sub>h</sub></span><span>g</span></span> &nbsp;&nbsp; I<sub>h</sub> = T<sub>R</sub> − T<sub>I</sub>, &nbsp; P<sub>t</sub> = B − 0.42·CUT</span>
+            g는 가열이 끝나는 순간 T<sub>R</sub>과 냉점 온도의 차이입니다. g는 f<sub>h</sub>/U 값에 따라 표(그림 2)에서 읽습니다. U = F₀ × 10<sup>(121.1 − T<sub>R</sub>)/z</sup> 는 레토르트 온도 T<sub>R</sub>에서 필요한 살균 시간입니다.</li>
+        </ol>
+      </div>
+      <div class="card"><h2><span class="step-tag">2단계</span><span>f<sub>h</sub>/U – g 관계 읽기</span></h2>
+        <canvas id="fmScene2" aria-label="fh/U와 g의 관계 곡선"></canvas>
+        <p class="cap" id="fmCap2"></p></div>
+      <div class="card"><h2><span class="step-tag">3단계</span><span>공정 시간 계산</span></h2><ol class="steps" id="fmWork"></ol><div class="notes" id="fmNotes"></div></div>
+      <div class="card"><h2><span class="step-tag alt">연습</span><span>공식법</span></h2><div id="fmPrac"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 10. GAME ================= -->
+<section id="view-game" hidden>
+  <div class="card" style="margin-bottom:14px;display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap">
+    <div class="score"><span>점수 <b id="gScore">0</b></span><span>연속 정답 <b id="gStreak">0</b></span><span>푼 문제 <b id="gCount">0</b></span></div>
+    <div class="chips" id="gTypes" style="margin-left:auto"></div>
+  </div>
+  <div class="game-grid">
+    <div class="card" id="gamePlay"></div>
+    <div class="stage">
+      <div class="card"><h3>점수 규칙</h3><p class="mut" style="font-size:.88rem;margin:0">풀이 보기 없이 모든 단계를 맞히면 10점과 연속 정답 보너스(연속 수 × 2점)를 얻습니다. 숫자 답은 대개 ±2 % 정도의 반올림 차이를 정답으로 인정합니다.</p></div>
+      <div class="card"><h3>공식 요약</h3><div class="sheet">
+        <div><b>1차 사멸</b>log N = log N<sub>0</sub> − t/D, &nbsp; D = 2.303/k</div>
+        <div><b>D값 (두 점)</b>D = (t<sub>2</sub> − t<sub>1</sub>) / (log N<sub>1</sub> − log N<sub>2</sub>)</div>
+        <div><b>z값</b>z = (T<sub>2</sub> − T<sub>1</sub>) / (log D<sub>1</sub> − log D<sub>2</sub>), &nbsp; D<sub>T</sub> = D<sub>ref</sub>·10<sup>(T<sub>ref</sub>−T)/z</sup></div>
+        <div><b>감소지수와 F</b>n = log(N<sub>0</sub>/N), &nbsp; F<sub>T</sub> = n·D<sub>T</sub>, &nbsp; F<sub>T</sub> = F₀·10<sup>(121.1−T)/z</sup></div>
+        <div><b>E<sub>a</sub>와 z</b>z = 2.303 R T<sub>1</sub>T<sub>2</sub> / E<sub>a</sub> (K, R = 8.314 J/mol·K)</div>
+        <div><b>치사율</b>L = 10<sup>(T−121.1)/z</sup>, &nbsp; F₀ = ∫ L dt ≈ Σ (L<sub>i</sub>+L<sub>i+1</sub>)Δt/2</div>
+        <div><b>열침투 파라미터</b>f<sub>h</sub> = 한 log 주기 시간, &nbsp; j<sub>h</sub> = (T<sub>R</sub>−T<sub>A</sub>)/(T<sub>R</sub>−T<sub>I</sub>)</div>
+        <div><b>Ball 공식</b>U = F₀·10<sup>(121.1−T<sub>R</sub>)/z</sup>, &nbsp; B = f<sub>h</sub> log(j<sub>h</sub>I<sub>h</sub>/g), &nbsp; P<sub>t</sub> = B − 0.42·CUT</div>
+      </div></div>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+/* ======================================================================
+   HELPERS (열전달 실험실 시리즈와 같은 그리기 도구)
+   ====================================================================== */
+const $ = s => document.querySelector(s);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const FONT = '"IBM Plex Sans KR", system-ui, sans-serif';
+const MONO = '"IBM Plex Mono", ui-monospace, monospace';
+const SUPS = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','.':'·'};
+const supN = n => String(n).split('').map(c => SUPS[c] || c).join('');
+function sci(x, s=3){ if (x === 0) return '0'; if (!isFinite(x)) return '—'; const e = Math.floor(Math.log10(Math.abs(x))); const m = x/10**e;
+  return `${m.toFixed(s-1)}×10${supN(e)}`; }
+function f(x, s=3){ if (!isFinite(x)) return '—'; const a = Math.abs(x); if (a !== 0 && (a >= 1e6 || a < 1e-3)) return sci(x, s); return String(Number(x.toPrecision(s))); }
+function fx(x, d=2){ return isFinite(x) ? x.toFixed(d) : '—'; }
+function t1(x){ return isFinite(x) ? x.toFixed(1) : '—'; }
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const ri = (a, b) => a + Math.floor(Math.random()*(b - a + 1));
+const shuffle = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+function gauss(){ let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888'; }
+const HEAT = [[0,[43,108,176]],[0.25,[34,166,199]],[0.5,[242,201,76]],[0.75,[242,153,74]],[1,[214,69,69]]];
+function heat(t){ t = clamp(t, 0, 1);
+  for (let i = 0; i < HEAT.length - 1; i++){ const [a, ca] = HEAT[i], [b, cb] = HEAT[i+1];
+    if (t <= b){ const u = (t - a)/(b - a); return `rgb(${ca.map((c, j) => Math.round(c + u*(cb[j] - c))).join(',')})`; } }
+  return 'rgb(214,69,69)'; }
+const PAL = ['#2b6cb0','#0f8f8a','#7a9a1c','#c98a12','#d0582c','#b0306a','#6b4fb5','#4a5a6a','#1f9e5a'];
+const GREEN = '#7a9a1c';
+
+function fit(canvas, ratio, minH, maxH){
+  const ctx = canvas.getContext('2d');
+  const W = canvas.clientWidth || 640;
+  const H = clamp(Math.round(W*ratio), minH, maxH);
+  canvas.style.height = H + 'px';
+  const d = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(W*d) || canvas.height !== Math.round(H*d)){ canvas.width = Math.round(W*d); canvas.height = Math.round(H*d); }
+  ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
+  return {ctx, W, H};
+}
+function niceStep(r){ const p = 10**Math.floor(Math.log10(r)); const q = r/p; return (q < 1.5 ? 1 : q < 3 ? 2 : q < 7 ? 5 : 10)*p; }
+function tickTxt(x, st){ const d = Math.max(0, -Math.floor(Math.log10(st) + 1e-9)); return (Math.abs(x) < st*1e-6 ? 0 : x).toFixed(d); }
+function powLab(k){ if (k >= -3 && k <= 4) return String(Number((10**k).toPrecision(1))); return '10' + supN(k); }
+// o.ylog / o.xlog: 그 축의 x0,x1(y0,y1)은 log10 값
+function axes(ctx, b, o){
+  const mut = tok('--muted'), line = tok('--line');
+  const sx = x => b.x + (x - o.x0)/(o.x1 - o.x0)*b.w;
+  const sy = y => b.y + b.h - (y - o.y0)/(o.y1 - o.y0)*b.h;
+  ctx.save(); ctx.font = `500 11px ${MONO}`; ctx.lineWidth = 1; ctx.strokeStyle = line; ctx.fillStyle = mut;
+  const logTicks = (a0, a1, len, draw) => {
+    const span = a1 - a0, every = span > 9 ? 2 : 1;
+    if (span <= 6 && len/Math.max(span, 0.5) > 60){ ctx.save(); ctx.globalAlpha = .4;
+      for (let k = Math.floor(a0); k <= a1; k++) for (let m = 2; m < 10; m++){ const v = k + Math.log10(m); if (v > a0 && v < a1) draw(v, false); } ctx.restore(); }
+    for (let k = Math.ceil(a0 - 1e-9); k <= a1 + 1e-9; k++) if (!((k - Math.ceil(a0 - 1e-9)) % every)) draw(k, true);
+  };
+  ctx.textAlign = 'center';
+  if (!o.noX){
+    if (o.xlog) logTicks(o.x0, o.x1, b.w, (v, lab) => { const X = sx(v); ctx.beginPath(); ctx.moveTo(X, b.y); ctx.lineTo(X, b.y + b.h); ctx.stroke(); if (lab) ctx.fillText(powLab(Math.round(v)), X, b.y + b.h + 15); });
+    else { const xs = o.xstep || niceStep((o.x1 - o.x0)/(o.nx || Math.max(3, Math.round(b.w/80))));
+      for (let x = Math.ceil(o.x0/xs - 1e-9)*xs; x <= o.x1 + xs*1e-6; x += xs){
+        const X = sx(x); ctx.beginPath(); ctx.moveTo(X, b.y); ctx.lineTo(X, b.y + b.h); ctx.stroke(); ctx.fillText(tickTxt(x, xs), X, b.y + b.h + 15); } }
+  }
+  ctx.textAlign = 'right';
+  if (o.ylog) logTicks(o.y0, o.y1, b.h, (v, lab) => { const Y = sy(v); ctx.beginPath(); ctx.moveTo(b.x, Y); ctx.lineTo(b.x + b.w, Y); ctx.stroke(); if (lab) ctx.fillText(o.ylabFn ? o.ylabFn(Math.round(v)) : powLab(Math.round(v)), b.x - 6, Y + 4); });
+  else { const ys = o.ystep || niceStep((o.y1 - o.y0)/(o.ny || Math.max(3, Math.round(b.h/46))));
+    for (let y = Math.ceil(o.y0/ys - 1e-9)*ys; y <= o.y1 + ys*1e-6; y += ys){
+      const Y = sy(y); ctx.beginPath(); ctx.moveTo(b.x, Y); ctx.lineTo(b.x + b.w, Y); ctx.stroke(); ctx.fillText(tickTxt(y, ys), b.x - 6, Y + 4); } }
+  ctx.strokeStyle = mut; ctx.strokeRect(b.x, b.y, b.w, b.h);
+  ctx.font = `500 12px ${FONT}`; ctx.fillStyle = mut;
+  if (o.xlab){ ctx.textAlign = 'center'; ctx.fillText(o.xlab, b.x + b.w/2, b.y + b.h + 32); }
+  if (o.ylab){ ctx.save(); ctx.translate(b.x - (o.ylabOff || 44), b.y + b.h/2); ctx.rotate(-Math.PI/2); ctx.textAlign = 'center'; ctx.fillText(o.ylab, 0, 0); ctx.restore(); }
+  ctx.restore();
+  return {sx, sy};
+}
+// 오른쪽 보조 축 (선형)
+function rightAxis(ctx, b, y0, y1, lab, col){
+  const sy = y => b.y + b.h - (y - y0)/(y1 - y0)*b.h;
+  const ys = niceStep((y1 - y0)/Math.max(3, Math.round(b.h/46)));
+  ctx.save(); ctx.font = `500 11px ${MONO}`; ctx.fillStyle = col; ctx.textAlign = 'left';
+  for (let y = Math.ceil(y0/ys - 1e-9)*ys; y <= y1 + ys*1e-6; y += ys) ctx.fillText(tickTxt(y, ys), b.x + b.w + 6, sy(y) + 4);
+  ctx.font = `600 12px ${FONT}`; ctx.translate(b.x + b.w + 44, b.y + b.h/2); ctx.rotate(Math.PI/2); ctx.textAlign = 'center'; ctx.fillText(lab, 0, 0);
+  ctx.restore(); return sy;
+}
+function poly(ctx, b, pts, col, w=2, dash=[]){
+  ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip();
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.lineJoin = 'round';
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore();
+}
+function area(ctx, b, pts, baseY, col, alpha=.25){
+  if (pts.length < 2) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); ctx.globalAlpha = alpha; ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(pts[0][0], baseY); pts.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(pts[pts.length - 1][0], baseY); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function dot(ctx, x, y, r, col, stroke){ ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = col; ctx.fill(); if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); } }
+function txt(ctx, s, x, y, col, al='left', font=`500 12px ${FONT}`){ ctx.font = font; ctx.fillStyle = col; ctx.textAlign = al; ctx.fillText(s, x, y); }
+function label(ctx, s, x, y, col, b, al='left'){ // 배경이 있는 라벨, 영역 안으로 밀어 넣음
+  ctx.font = `600 12px ${MONO}`; const w = ctx.measureText(s).width + 12;
+  let lx = al === 'right' ? x - w : al === 'center' ? x - w/2 : x; lx = clamp(lx, b.x + 3, b.x + b.w - w - 3); const ly = clamp(y, b.y + 3, b.y + b.h - 22);
+  ctx.save(); ctx.fillStyle = tok('--panel'); ctx.globalAlpha = .92; ctx.fillRect(lx, ly, w, 19); ctx.restore(); txt(ctx, s, lx + 6, ly + 14, col, 'left', `600 12px ${MONO}`);
+}
+function vline(ctx, b, X, col, dash=[5, 4], w=1.5){ ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(X, b.y); ctx.lineTo(X, b.y + b.h); ctx.stroke(); ctx.restore(); }
+function seg2(ctx, x0, y0, x1, y1, col, dash=[], w=1.5){ ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore(); }
+function arrowL(ctx, x0, y0, x1, y1, col, w=1.8){
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  const a = Math.atan2(y1 - y0, x1 - x0), s = 7;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - s*Math.cos(a - 0.4), y1 - s*Math.sin(a - 0.4)); ctx.lineTo(x1 - s*Math.cos(a + 0.4), y1 - s*Math.sin(a + 0.4)); ctx.closePath(); ctx.fill();
+}
+function linreg(x, y){
+  const n = x.length; if (n < 2) return null;
+  const mx = x.reduce((a, c) => a + c, 0)/n, my = y.reduce((a, c) => a + c, 0)/n;
+  let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++){ const dx = x[i] - mx, dy = y[i] - my; sxy += dx*dy; sxx += dx*dx; syy += dy*dy; }
+  if (sxx === 0) return null; const m = sxy/sxx; return {m, b:my - m*mx, r2:syy > 0 ? sxy*sxy/(sxx*syy) : 1, mx, my, sxx, sxy, n};
+}
+function parseNum(s){ s = String(s).trim().replace(/\s/g, '').replace(/−/g, '-').replace(/[×x*]10\^?([−-]?\d+)/i, (m, e) => 'e' + e.replace('−', '-')); return parseFloat(s); }
+function parseRows(text){ return text.split(/\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'))
+  .map(l => l.split(/[\s,;\t]+/).filter(Boolean).map(parseNum)).filter(a => a.length >= 2 && isFinite(a[0]) && isFinite(a[1])); }
+function interp(xs, ys, x){ if (x <= xs[0]) return ys[0]; const n = xs.length; if (x >= xs[n - 1]) return ys[n - 1];
+  let lo = 0, hi = n - 1; while (hi - lo > 1){ const m = (lo + hi) >> 1; if (xs[m] <= x) lo = m; else hi = m; }
+  return ys[lo] + (ys[hi] - ys[lo])*(x - xs[lo])/(xs[hi] - xs[lo]); }
+
+/* ---------- UI builders ---------- */
+function inField(id, lab, unit, val, onChange, step='any'){
+  const l = document.createElement('label'); l.className = 'f'; l.htmlFor = id;
+  l.innerHTML = `<span class="lab">${lab}</span><span class="in"><input id="${id}" type="number" step="${step}" value="${val}"><em>${unit}</em></span>`;
+  l.querySelector('input').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) onChange(v); });
+  return l;
+}
+function setVal(id, v){ const e = document.getElementById(id); if (e && document.activeElement !== e) e.value = v; }
+function showF(id, on){ const e = document.getElementById(id); if (e) e.closest('label').hidden = !on; }
+function segBuild(el, items, cur, onPick){
+  el.innerHTML = items.map(([v, s]) => `<button data-v="${v}" aria-pressed="${String(v) === String(cur)}">${s}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); onPick(b.dataset.v); };
+}
+function segSet(el, v){ el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === String(v))); }
+function presetChips(el, list, apply){
+  el.innerHTML = list.map((p, i) => `<button data-i="${i}">${p.label}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); apply(list[+b.dataset.i]); };
+}
+const tilesHTML = arr => arr.map(([a, b, c, k]) => `<div class="tile ${k || ''}"><span>${a}</span><b>${b}</b><small>${c || ''}</small></div>`).join('');
+const notesHTML = arr => arr.map(([k, t]) => `<div class="note ${k}">${t}</div>`).join('');
+const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const REDRAW = new Set();
+function loopScene(name, canvas, draw){
+  let failed = false, last = 0;
+  function frame(ts){
+    if (failed) return; requestAnimationFrame(frame);
+    if (!canvas.getClientRects().length){ last = ts; return; }
+    const dt = Math.min(0.05, (ts - last)/1000 || 0.016); last = ts;
+    try { draw(dt); }
+    catch (err){ failed = true; console.error(`[가열살균 실험실] ${name} 오류`, err);
+      try { const c = canvas.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.fillStyle = '#fff3f3'; c.fillRect(0,0,canvas.width,canvas.height);
+        c.fillStyle = '#b42828'; c.font = '14px sans-serif'; c.fillText('그림을 그리지 못했습니다: ' + String(err && err.message || err).slice(0, 80), 14, 26); } catch (e){} }
+  }
+  requestAnimationFrame(frame);
+}
+// 정적인 그림: 크기 바뀔 때와 값이 바뀔 때만 다시 그림
+function staticScene(canvas, draw){ const fn = () => { if (canvas.getClientRects().length) draw(canvas); }; REDRAW.add(fn); return fn; }
+function animateDraw(canvas, fn, dur=1500){
+  const t0 = performance.now();
+  function step(ts){ const p = clamp((ts - t0)/dur, 0, 1); fn(canvas, true, p); if (p < 1) requestAnimationFrame(step); }
+  requestAnimationFrame(step);
+}
+
+/* ======================================================================
+   PRACTICE PLAYER (모든 탭의 연습 문제와 챌린지에서 공용)
+   ====================================================================== */
+let PID = 0;
+function Player(root, gen, onDone){
+  const uid = 'p' + (++PID);
+  let P, st, rev, done;
+  function load(){ P = gen(); st = 0; rev = false; done = false; render(); }
+  function render(){
+    root.innerHTML = `<div class="prob"><span class="tag">${P.tag}</span><h3 class="ptitle">${P.title}</h3><p>${P.text}</p>
+      <ul class="givens">${P.givens.map(g => `<li>${g}</li>`).join('')}</ul></div>
+      ${P.table ? `<div class="tablebox" style="max-height:none;margin-bottom:6px">${P.table}</div>` : ''}
+      ${P.chart ? `<canvas class="pchart" aria-label="문제 풀이용 그림"></canvas><p class="cap">${P.chart.cap || ''}</p>` : ''}
+      <div class="pstages"></div>
+      <div class="btns"><button class="ghost" data-a="hint">힌트</button><button class="ghost" data-a="rev">풀이 보기</button><button class="primary" data-a="new">새 문제</button></div>
+      <div class="psol" hidden>${P.solution}</div>`;
+    root.querySelector('[data-a=new]').onclick = load;
+    root.querySelector('[data-a=hint]').onclick = () => { const s = P.stages[st]; const fb = root.querySelector(`#${uid}-fb${st}`); if (fb && s){ fb.className = 'fb hint'; fb.innerHTML = '힌트: ' + (s.hint || '공식 요약을 참고하세요.'); } };
+    root.querySelector('[data-a=rev]').onclick = () => { rev = true; root.querySelector('.psol').hidden = false; stages(); if (P.chart) animateDraw(root.querySelector('.pchart'), P.chart.draw); };
+    stages(); drawChart();
+  }
+  function drawChart(){ const c = root.querySelector('.pchart'); if (c && P.chart && c.clientWidth) P.chart.draw(c, rev || done, 1); }
+  function stages(){
+    const box = root.querySelector('.pstages');
+    const upto = (rev || done) ? P.stages.length - 1 : st;
+    box.innerHTML = P.stages.slice(0, upto + 1).map((s, i) => {
+      const fin = i < st || rev || done;
+      const ans = s.type === 'num' ? `${s.show || f(s.ans, 4)}${s.unit ? ' ' + s.unit : ''}` : '';
+      if (s.type === 'choice') return `<div class="stagebox"><span class="ask">${i+1}. ${s.ask}</span><div class="choices">${s.options.map((o, j) =>
+        `<button data-i="${i}" data-j="${j}" ${fin ? 'disabled' : ''} class="${fin && j === s.correct ? 'ok' : ''}">${o}</button>`).join('')}</div><div class="fb" id="${uid}-fb${i}">${fin && s.why ? '<span class="mut" style="font-weight:500">' + s.why + '</span>' : ''}</div></div>`;
+      return `<div class="stagebox"><span class="ask">${i+1}. ${s.ask}</span><div class="ansrow"><span class="in"><input id="${uid}-in${i}" type="text" inputmode="decimal" autocomplete="off" ${fin ? 'disabled' : ''}><em>${s.unit || ''}</em></span>
+        <button class="primary" data-ok="${i}" ${fin ? 'disabled' : ''}>확인</button></div><div class="fb ${fin ? 'ok' : ''}" id="${uid}-fb${i}">${fin ? '기준 답: ' + ans : ''}</div></div>`;
+    }).join('');
+    box.querySelectorAll('.choices button:not([disabled])').forEach(b => b.onclick = () => {
+      const s = P.stages[+b.dataset.i], fb = root.querySelector(`#${uid}-fb${b.dataset.i}`);
+      if (+b.dataset.j === s.correct){ b.classList.add('ok'); fb.className = 'fb ok'; fb.innerHTML = '정답입니다. ' + (s.why || ''); advance(); }
+      else { b.classList.add('no'); fb.className = 'fb no'; fb.innerHTML = '다시 생각해 보세요.' + (s.whyNo ? ' ' + s.whyNo : ''); }
+    });
+    box.querySelectorAll('[data-ok]').forEach(b => {
+      const i = +b.dataset.ok, inp = root.querySelector(`#${uid}-in${i}`);
+      const go = () => { const s = P.stages[i], v = parseNum(inp.value), fb = root.querySelector(`#${uid}-fb${i}`);
+        if (!isFinite(v)){ fb.className = 'fb no'; fb.textContent = '숫자를 입력하세요. 예: 35.7, 1.2e-4'; return; }
+        const tol = Math.max((s.tol || 0)*Math.abs(s.ans), s.abs || 0);
+        if (Math.abs(v - s.ans) <= tol + 1e-12){ fb.className = 'fb ok'; fb.innerHTML = `정답입니다. (기준 답 ${s.show || f(s.ans, 4)}${s.unit ? ' ' + s.unit : ''})`; advance(); }
+        else { fb.className = 'fb no'; fb.innerHTML = v > s.ans ? '조금 큽니다. 계산을 다시 확인하세요.' : '조금 작습니다. 계산을 다시 확인하세요.'; } };
+      b.onclick = go; inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    });
+  }
+  function advance(){
+    setTimeout(() => {
+      st++;
+      if (st >= P.stages.length){ done = true; root.querySelector('.psol').hidden = false; stages(); if (P.chart) animateDraw(root.querySelector('.pchart'), P.chart.draw); if (onDone) onDone(!rev); }
+      else { stages(); const n = root.querySelector(`#${uid}-in${st}`); if (n) n.focus({preventScroll:true}); }
+    }, 450);
+  }
+  REDRAW.add(drawChart);
+  return {load, redraw:drawChart, started:() => !!P};
+}
+
+/* ======================================================================
+   PHYSICS
+   ====================================================================== */
+const TREF = 121.1, RG = 8.314, LN10 = Math.LN10;
+const K = T => T + 273.15;
+const Lr = (T, z=10, Tr=TREF) => Math.pow(10, (T - Tr)/z);
+// 교육용 대표값 (D는 Tr에서의 값, min)
+const ORGS = [
+  {k:'cbot', label:'C. botulinum 포자', name:'C. botulinum (A·B형) 포자', D:0.21, Tr:121.1, z:10},
+  {k:'pa', label:'PA 3679 (C. sporogenes)', name:'C. sporogenes PA 3679 포자', D:1.0, Tr:121.1, z:10},
+  {k:'bst', label:'G. stearothermophilus', name:'G. stearothermophilus 포자', D:4.0, Tr:121.1, z:10},
+  {k:'bco', label:'B. coagulans', name:'B. coagulans 포자', D:0.07, Tr:121.1, z:10},
+  {k:'lis', label:'L. monocytogenes (영양세포)', name:'Listeria monocytogenes', D:0.2, Tr:70, z:7.5},
+];
+const DT_at = (D, Tr, z, T) => D*Math.pow(10, (Tr - T)/z);
+
+// 사다리꼴 적분으로 F (t, T 배열)
+function Fint(ts, Ts, z=10, Tr=TREF){ let F = 0; const out = [0];
+  for (let i = 1; i < ts.length; i++){ F += (Lr(Ts[i-1], z, Tr) + Lr(Ts[i], z, Tr))/2*(ts[i] - ts[i-1]); out.push(F); } return out; }
+
+/* ---------- Ball 공식법: fh/U – g 관계 ----------
+   Ball의 가정(직선 가열 곡선, 냉각 j_c = 1.41, f_c = f_h, m + g = 100 °C)으로
+   U/f_h = (가열 중 치사 면적 + 냉각 중 치사 면적)/f_h 를 수치 적분해 만든다. */
+function ballUfh(g, z){
+  const a = g/z, sMax = Math.max(0.6, Math.log10(14/a));
+  const N = 800, hs = sMax/N; let Ih = 0;
+  for (let i = 0; i <= N; i++){ const s = i*hs, v = Math.pow(10, -a*Math.pow(10, s)); Ih += v*((i === 0 || i === N) ? 1 : (i % 2 ? 4 : 2)); }
+  Ih *= hs/3;
+  const tk = Math.max(0, Math.log10(1.41*(100 - g)/Math.max(1e-9, 100 - g)));   // 평탄부 길이 (= log 1.41)
+  let Ic = tk*Math.pow(10, -g/z);
+  const M = 800, tm = 3, ht = tm/M; let J = 0;
+  for (let i = 0; i <= M; i++){ const t = tk + i*ht, d = 100 - 1.41*(100 - g)*Math.pow(10, -t); J += Math.pow(10, -Math.max(g, d)/z)*((i === 0 || i === M) ? 1 : (i % 2 ? 4 : 2)); }
+  Ic += J*ht/3;
+  return Ih + Ic;
+}
+const BALL = {};
+function ballTable(z){
+  const key = z.toFixed(2); if (BALL[key]) return BALL[key];
+  const lg = [], lf = [];
+  for (let i = 0; i <= 260; i++){ const l = -2.6 + i*(Math.log10(60) + 2.6)/260; lg.push(l); lf.push(Math.log10(1/ballUfh(10**l, z))); }
+  return (BALL[key] = {lg, lf});
+}
+const fhU_of_g = (g, z) => 1/ballUfh(g, z);
+function g_of_fhU(r, z){ const t = ballTable(z); const x = Math.log10(r); if (x < t.lf[0] || x > t.lf[t.lf.length - 1]) return NaN; return 10**interp(t.lf, t.lg, x); }
+
+/* ---------- 캔 열침투 시뮬레이션 ---------- */
+const CANS = [
+  {k:'211x300', D:68.3, H:76.2}, {k:'300x407', D:76.2, H:112.7}, {k:'303x406', D:81.0, H:111.1},
+  {k:'307x409', D:87.3, H:115.9}, {k:'401x411', D:103.2, H:119.1}, {k:'603x700', D:157.2, H:177.8},
+];
+function retortT(t, p){
+  if (t < p.cut) return p.Tr0 + (p.TR - p.Tr0)*t/Math.max(p.cut, 1e-6);
+  if (t <= p.cut + p.hold) return p.TR;
+  const tc = t - p.cut - p.hold; return p.Tw + (p.TR - p.Tw)*Math.max(0, 1 - tc/2);   // 2분 동안 냉각수로 교체
+}
+// 유한 원통 중심의 이론 f_h, j (첫 고유값)
+function cylTheory(p){ const R = p.Dmm/2000, Hh = p.Hmm/2000, a = p.alpha*1e-7*60;
+  const lam = (2.4048/R)**2 + (Math.PI/(2*Hh))**2; return {fh:LN10/(a*lam), j:1.6020*1.2732}; }
+function hpSim(p, opt={}){
+  const tEnd = p.cut + p.hold + p.cool, frameDt = opt.frameDt || 0.5, keep = opt.frames !== false;
+  const out = {t:[], Tret:[], Tc:[], frames:[], ft:[], tEnd, mode:p.mode};
+  if (p.mode === 'conv'){
+    const k = LN10/p.fh, n = Math.max(200, Math.ceil(tEnd/0.02)), dt = tEnd/n; let T = p.Ti, nf = 0;
+    for (let s = 0; s <= n; s++){
+      const t = s*dt;
+      out.t.push(t); out.Tret.push(retortT(t, p)); out.Tc.push(T);
+      if (keep && t >= nf*frameDt - 1e-9){ out.frames.push(T); out.ft.push(t); nf++; }
+      const r1 = retortT(t, p), r2 = retortT(t + dt, p);            // Heun
+      const k1 = (r1 - T)*k, k2 = (r2 - (T + dt*k1))*k; T += dt*(k1 + k2)/2;
+    }
+    return out;
+  }
+  const nr = opt.nr || 14, nz = opt.nz || 16, R = p.Dmm/2000, Hh = p.Hmm/2000, dr = R/nr, dz = Hh/nz, a = p.alpha*1e-7*60;
+  let dt = 0.85/(a*(4/(dr*dr) + 2/(dz*dz))); dt = Math.min(dt, 0.1);
+  const n = Math.ceil(tEnd/dt); dt = tEnd/n;
+  const W = nr + 1, cr = a*dt/(dr*dr), cz = a*dt/(dz*dz);
+  let T = new Float64Array(W*(nz + 1)).fill(p.Ti), Tn = new Float64Array(T.length);
+  const setB = Ts => { for (let j = 0; j <= nz; j++) T[j*W + nr] = Ts; for (let i = 0; i <= nr; i++) T[nz*W + i] = Ts; };
+  setB(retortT(0, p)); let nf = 0;
+  out.nr = nr; out.nz = nz;
+  for (let s = 0; s <= n; s++){
+    const t = s*dt;
+    out.t.push(t); out.Tret.push(retortT(t, p)); out.Tc.push(T[0]);
+    if (keep && t >= nf*frameDt - 1e-9){ out.frames.push(Float32Array.from(T)); out.ft.push(t); nf++; }
+    if (s === n) break;
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nr; i++){
+      const c = j*W + i, Tc = T[c];
+      const lr = i === 0 ? 4*(T[c + 1] - Tc) : (T[c + 1] - 2*Tc + T[c - 1]) + (T[c + 1] - T[c - 1])/(2*i);
+      const lz = j === 0 ? 2*(T[c + W] - Tc) : (T[c + W] - 2*Tc + T[c - W]);
+      Tn[c] = Tc + cr*lr + cz*lz;
+    }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nr; i++) T[j*W + i] = Tn[j*W + i];
+    setB(retortT(t + dt, p));
+  }
+  return out;
+}
+function sampleSeries(sim, dtS){ const ts = [], Ts = [], Rs = [];
+  for (let t = 0; t <= sim.tEnd + 1e-9; t += dtS){ ts.push(+t.toFixed(4)); Ts.push(interp(sim.t, sim.Tc, t)); Rs.push(interp(sim.t, sim.Tret, t)); }
+  return {ts, Ts, Rs}; }
+</script>
+<script>
+/* ======================================================================
+   1. KILL CURVE — 1차 반응과 가열 사멸 곡선
+   ====================================================================== */
+const KC = {D:1.0, Tr:121.1, z:10, T:115, logN0:6, t:0, play:true};
+const kDots = shuffle(Array.from({length:225}, (_, i) => (i + 0.5)/225));
+function kCalc(){ const DT = DT_at(KC.D, KC.Tr, KC.z, KC.T), k = LN10/DT; return {DT, k, tEnd:DT*(KC.logN0 + 1.5)}; }
+function kBuild(){
+  presetChips($('#kOrgs'), ORGS, o => { Object.assign(KC, {D:o.D, Tr:o.Tr, z:o.z, T:Math.round((o.Tr - 6)*2)/2, t:0});
+    ['D','Tr','z','T'].forEach(k => setVal('k_' + k, KC[k])); $('#kTr').min = KC.Tr - 25; $('#kTr').max = KC.Tr + 14; $('#kTr').value = KC.T; kUpdate(); });
+  $('#kRes').append(inField('k_D', 'D<sub>ref</sub>', 'min', KC.D, v => { KC.D = Math.max(1e-4, v); kUpdate(); }),
+    inField('k_Tr', 'T<sub>ref</sub>', '°C', KC.Tr, v => { KC.Tr = v; kUpdate(); }),
+    inField('k_z', 'z', '°C', KC.z, v => { KC.z = Math.max(0.5, v); kUpdate(); }));
+  $('#kCond').append(inField('k_T', '가열 온도 T', '°C', KC.T, v => { KC.T = v; $('#kTr').value = v; kUpdate(); }),
+    inField('k_N0', 'log N<sub>0</sub>', 'log CFU', KC.logN0, v => { KC.logN0 = clamp(v, 1, 12); kUpdate(); }));
+  $('#kTr').oninput = e => { KC.T = +e.target.value; setVal('k_T', KC.T); kUpdate(); };
+  $('#kPlay').onclick = () => { KC.play = !KC.play; kPlayBtn(); };
+  $('#kTime').oninput = e => { KC.play = false; kPlayBtn(); KC.t = kCalc().tEnd*(+e.target.value)/1000; kUpdate(); };
+}
+function kPlayBtn(){ $('#kPlay').textContent = KC.play ? '일시정지' : '재생'; $('#kPlay').setAttribute('aria-pressed', KC.play); }
+function kUpdate(){
+  const r = kCalc(); KC.t = clamp(KC.t, 0, r.tEnd*1.1);
+  const lN = KC.logN0 - KC.t/r.DT, frac = 10**(-KC.t/r.DT);
+  $('#kTiles').innerHTML = tilesHTML([
+    [`D<sub>${t1(KC.T)}</sub> (이 온도에서)`, f(r.DT, 4), 'min', 'key'],
+    ['속도 상수 k = 2.303/D', f(r.k, 4), '1/min'],
+    ['가열 시간 t', f(KC.t, 3), `min = ${f(KC.t/r.DT, 3)} D`],
+    ['생존 수 log N', fx(lN, 2), lN >= 0 ? `N = ${sci(10**lN, 2)} CFU` : `용기 ${f(10**(-lN), 2)}개 중 1개`],
+  ]);
+  $('#kTlab').textContent = `t = ${fx(KC.t, 2)} min`;
+  if (document.activeElement !== $('#kTime')) $('#kTime').value = Math.round(KC.t/r.tEnd*1000);
+  $('#kWork').innerHTML = `
+    <li><b>① 가열 온도에서의 D값</b><span class="formula">D<sub>T</sub> = D<sub>ref</sub> × 10<sup>(T<sub>ref</sub> − T)/z</sup> = ${f(KC.D, 4)} × 10<sup>(${t1(KC.Tr)} − ${t1(KC.T)})/${f(KC.z, 3)}</sup> = ${f(r.DT, 4)} min</span></li>
+    <li><b>② 속도 상수</b><span class="formula">k = ${fr('ln 10', 'D')} = ${fr('2.303', f(r.DT, 4))} = ${f(r.k, 4)} min⁻¹</span></li>
+    <li><b>③ t = ${f(KC.t, 3)} min 뒤의 생존 수</b><span class="formula">log N = log N<sub>0</sub> − ${fr('t', 'D')} = ${f(KC.logN0, 3)} − ${fr(f(KC.t, 3), f(r.DT, 4))} = ${fx(lN, 3)}</span>
+      생존 비율 N/N<sub>0</sub> = 10<sup>−t/D</sup> = ${sci(frac, 3)} → 사멸 비율 ${frac > 1e-4 ? f((1 - frac)*100, 5) : '99.99+'} %</li>`;
+  const n = [['', `90 % 사멸까지 1D = ${f(r.DT, 3)} min, 99 %까지 2D, 99.9 %까지 3D 입니다. 사멸 비율은 같은 간격으로 한 자리씩 늘어납니다.`]];
+  if (lN < 0) n.push(['warn', `log N = ${fx(lN, 2)} 입니다. 균이 "음수 개"인 것이 아니라 이 조건으로 처리한 용기 ${f(10**(-lN), 3)}개 중 1개에 살아남은 균이 있을 확률로 해석합니다.`]);
+  if (r.DT > 200) n.push(['warn', `이 온도에서는 D = ${f(r.DT, 3)} min 으로 매우 깁니다. 이 미생물에는 온도가 너무 낮습니다.`]);
+  $('#kNotes').innerHTML = notesHTML(n);
+}
+let kAcc = 0;
+function kDraw(dt){
+  const r = kCalc();
+  if (KC.play){ KC.t += dt*r.tEnd/14; if (KC.t > r.tEnd*1.06) KC.t = 0; kAcc += dt; if (kAcc > 0.12){ kAcc = 0; kUpdate(); } }
+  const cv = $('#kScene'), W0 = cv.clientWidth || 640, narrow = W0 < 620;
+  const {ctx, W, H} = fit(cv, narrow ? 1.55 : 0.5, narrow ? 560 : 340, narrow ? 900 : 520);
+  const ink = tok('--ink'), mut = tok('--muted'), acc = tok('--accent'), live = '#0f8f8a';
+  const A = narrow ? {x:0, y:0, w:W, h:220} : {x:0, y:0, w:W*0.34, h:H};
+  // ---- 포자 그림
+  const frac = 10**(-KC.t/r.DT), alive = kDots.filter(u => u < frac).length;
+  const n = 15, size = Math.min((A.w - 40)/n, (A.h - 76)/n), gx = A.x + (A.w - size*n)/2, gy = A.y + 34;
+  ctx.fillStyle = heat(clamp((KC.T - 60)/75, 0, 1)); ctx.globalAlpha = .16; ctx.fillRect(gx - 8, gy - 8, size*n + 16, size*n + 16); ctx.globalAlpha = 1;
+  ctx.strokeStyle = tok('--line'); ctx.strokeRect(gx - 8, gy - 8, size*n + 16, size*n + 16);
+  kDots.forEach((u, i) => { const x = gx + (i % n + 0.5)*size, y = gy + (Math.floor(i/n) + 0.5)*size, rr = size*0.33;
+    if (u < frac){ dot(ctx, x, y, rr, live); } else { ctx.strokeStyle = mut; ctx.globalAlpha = .45; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, rr*0.8, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } });
+  txt(ctx, `가열 ${t1(KC.T)} °C 속의 포자`, A.x + 14, A.y + 20, ink, 'left', `600 13px ${FONT}`);
+  txt(ctx, `살아 있는 점 ${alive} / 225`, gx, gy + size*n + 26, live, 'left', `600 12px ${MONO}`);
+  txt(ctx, `점 1개 ≈ ${sci(10**KC.logN0/225, 2)} CFU`, gx, gy + size*n + 44, mut, 'left', `500 11px ${FONT}`);
+  // ---- 두 그래프
+  const B0 = narrow ? {x:0, y:230, w:W, h:H - 230} : {x:W*0.34, y:0, w:W*0.66, h:H};
+  const hh = (B0.h - 20)/2;
+  const b1 = {x:B0.x + 62, y:B0.y + 26, w:B0.w - 62 - 18, h:hh - 26 - 40};
+  const b2 = {x:B0.x + 62, y:B0.y + hh + 20 + 26, w:B0.w - 62 - 18, h:hh - 26 - 40};
+  const a1 = axes(ctx, b1, {x0:0, x1:r.tEnd, y0:0, y1:100, ylab:'N/N₀ (%)', xlab:'시간 (min)'});
+  txt(ctx, '보통 눈금: N 대 t', b1.x, b1.y - 9, ink, 'left', `600 12px ${FONT}`);
+  const pts1 = [], pts2 = [];
+  for (let i = 0; i <= 200; i++){ const t = r.tEnd*i/200; pts1.push([a1.sx(t), a1.sy(100*10**(-t/r.DT))]); }
+  area(ctx, b1, pts1, b1.y + b1.h, live, .12); poly(ctx, b1, pts1, live, 2.5);
+  const y0 = KC.logN0 - r.tEnd/r.DT - 0.2, y1 = KC.logN0 + 0.4;
+  const a2 = axes(ctx, b2, {x0:0, x1:r.tEnd, y0, y1, ylog:true, ylab:'N (CFU)', xlab:'시간 (min)'});
+  txt(ctx, '반대수 눈금: log N 대 t  →  직선', b2.x, b2.y - 9, ink, 'left', `600 12px ${FONT}`);
+  if (y0 < 0){ ctx.save(); ctx.fillStyle = tok('--warn'); ctx.globalAlpha = .08; ctx.fillRect(b2.x, a2.sy(0), b2.w, b2.y + b2.h - a2.sy(0)); ctx.restore();
+    txt(ctx, 'N < 1 : 생존 확률', b2.x + b2.w - 6, b2.y + b2.h - 8, tok('--warn'), 'right', `500 11px ${FONT}`); }
+  for (let m = 1; m*r.DT < r.tEnd; m++){ const X = a2.sx(m*r.DT); vline(ctx, b2, X, tok('--line'), [3, 3], 1); if (r.DT/r.tEnd*b2.w > 24) txt(ctx, `${m}D`, X, b2.y + 12, mut, 'center', `500 10px ${MONO}`); }
+  pts2.push([a2.sx(0), a2.sy(KC.logN0)], [a2.sx(r.tEnd), a2.sy(KC.logN0 - r.tEnd/r.DT)]); poly(ctx, b2, pts2, acc, 2.5);
+  // D 삼각형 (첫 주기)
+  const X0 = a2.sx(0), X1 = a2.sx(r.DT), Y0 = a2.sy(KC.logN0), Y1 = a2.sy(KC.logN0 - 1);
+  seg2(ctx, X0, Y0, X1, Y0, tok('--hot'), [4, 3], 1.5); seg2(ctx, X1, Y0, X1, Y1, tok('--hot'), [4, 3], 1.5);
+  txt(ctx, `D = ${f(r.DT, 3)} min`, X1 + 6, (Y0 + Y1)/2 + 4, tok('--hot'), 'left', `600 11px ${MONO}`);
+  // 커서
+  const tc = Math.min(KC.t, r.tEnd);
+  vline(ctx, b1, a1.sx(tc), ink, [2, 3], 1); vline(ctx, b2, a2.sx(tc), ink, [2, 3], 1);
+  dot(ctx, a1.sx(tc), a1.sy(100*10**(-tc/r.DT)), 5, live, tok('--panel'));
+  dot(ctx, a2.sx(tc), a2.sy(KC.logN0 - tc/r.DT), 5, acc, tok('--panel'));
+}
+
+/* ======================================================================
+   2. D VALUE
+   ====================================================================== */
+const DV = {T:110, D:3.0, logN0:7, n:7, noise:0.12, gen:'', i1:0, i2:-1, rows:[]};
+const eNum = x => { const s = x.toExponential(1).replace('+', ''); return s; };
+function dGen(){
+  const tmax = DV.D*Math.min(DV.logN0 - 1, 5.5), step = Number((tmax/(DV.n - 1)).toPrecision(2));
+  const lines = [`# 가상 실험: ${t1(DV.T)} °C 가열`];
+  for (let i = 0; i < DV.n; i++){ const t = +(i*step).toFixed(3); const l = DV.logN0 - t/DV.D + (i ? DV.noise*gauss() : DV.noise*0.3*gauss()); lines.push(`${t}, ${eNum(10**l)}`); }
+  DV.gen = lines.join('\n'); $('#dData').value = DV.gen; DV.i1 = 0; DV.i2 = -1; dUpdate();
+}
+function dBuild(){
+  $('#dGen').append(inField('d_T', '가열 온도', '°C', DV.T, v => { DV.T = v; }),
+    inField('d_D', '참값 D', 'min', DV.D, v => { DV.D = Math.max(0.01, v); }),
+    inField('d_N0', 'log N<sub>0</sub>', 'log', DV.logN0, v => { DV.logN0 = clamp(v, 2, 12); }),
+    inField('d_n', '측정 점 수', '개', DV.n, v => { DV.n = clamp(Math.round(v), 3, 15); }, 1),
+    inField('d_s', '측정 오차 (log)', '±', DV.noise, v => { DV.noise = clamp(v, 0, 1); }));
+  $('#dNew').onclick = dGen;
+  $('#dData').addEventListener('input', () => dUpdate());
+  $('#dI1').onchange = e => { DV.i1 = +e.target.value; dUpdate(); };
+  $('#dI2').onchange = e => { DV.i2 = +e.target.value; dUpdate(); };
+}
+function dCalc(){
+  const rows = parseRows($('#dData').value).filter(r => r[1] > 0).sort((a, b) => a[0] - b[0]);
+  const x = rows.map(r => r[0]), y = rows.map(r => Math.log10(r[1])), reg = linreg(x, y);
+  if (DV.i2 < 0 || DV.i2 >= rows.length) DV.i2 = rows.length - 1; if (DV.i1 >= rows.length) DV.i1 = 0;
+  const p1 = rows[DV.i1], p2 = rows[DV.i2];
+  const D2 = p1 && p2 && DV.i1 !== DV.i2 ? (p2[0] - p1[0])/(Math.log10(p1[1]) - Math.log10(p2[1])) : NaN;
+  return {rows, x, y, reg, D:reg && reg.m < 0 ? -1/reg.m : NaN, D2};
+}
+function dUpdate(){
+  const r = dCalc(); DV.rows = r.rows;
+  const opts = r.rows.map((p, i) => `<option value="${i}">${i + 1}: t = ${p[0]} min</option>`).join('');
+  $('#dI1').innerHTML = opts; $('#dI2').innerHTML = opts; $('#dI1').value = DV.i1; $('#dI2').value = DV.i2;
+  $('#dTiles').innerHTML = tilesHTML([
+    ['D (회귀 직선)', f(r.D, 4), 'min', 'key'], ['결정계수 R²', r.reg ? r.reg.r2.toFixed(4) : '—', '1에 가까울수록 직선'],
+    ['D (두 점 법)', f(r.D2, 4), `${DV.i1 + 1}번과 ${DV.i2 + 1}번 점`], ['k = 2.303/D', f(LN10/r.D, 4), '1/min']]);
+  if (!r.reg){ $('#dWork').innerHTML = '<li>데이터가 두 줄 이상 필요합니다.</li>'; $('#dNotes').innerHTML = ''; REDRAW.forEach(fn => fn()); return; }
+  const g = r.reg;
+  $('#dWork').innerHTML = `
+    <li><b>① 생존 수를 로그로 바꾼다</b><div class="tablebox" style="max-height:200px"><table class="cmp"><tr><th>t (min)</th><th>N</th><th>log N</th></tr>${r.rows.map((p, i) => `<tr><td>${p[0]}</td><td>${sci(p[1], 2)}</td><td>${r.y[i].toFixed(3)}</td></tr>`).join('')}</table></div></li>
+    <li><b>② 최소제곱 직선 log N = a + m t</b><span class="formula">m = ${fr('Σ(t − t̄)(log N − <span style="text-decoration:overline">log N</span>)', 'Σ(t − t̄)²')} = ${fr(f(g.sxy, 5), f(g.sxx, 5))} = ${f(g.m, 4)} min⁻¹, &nbsp; a = ${f(g.b, 4)}</span></li>
+    <li><b>③ D = −1/기울기</b><span class="formula">D = −${fr('1', f(g.m, 4))} = ${f(r.D, 4)} min &nbsp;&nbsp; (k = 2.303/D = ${f(LN10/r.D, 4)} min⁻¹)</span></li>
+    <li><b>④ 두 점 법 (${DV.i1 + 1}번, ${DV.i2 + 1}번)</b><span class="formula">D = ${fr('t₂ − t₁', 'log N₁ − log N₂')} = ${fr(`${r.rows[DV.i2][0]} − ${r.rows[DV.i1][0]}`, `${r.y[DV.i1].toFixed(3)} − ${r.y[DV.i2].toFixed(3)}`)} = ${f(r.D2, 4)} min</span></li>`;
+  const n = [];
+  if ($('#dData').value === DV.gen && DV.gen) n.push(['good', `가상 실험의 참값은 D = ${f(DV.D, 4)} min 입니다. 회귀 오차 ${f(Math.abs(r.D/DV.D - 1)*100, 2)} %, 두 점 법 오차 ${f(Math.abs(r.D2/DV.D - 1)*100, 2)} %.`]);
+  if (g.r2 < 0.95) n.push(['warn', 'R²가 낮습니다. 측정 오차가 크거나, 초기 어깨(shoulder)나 꼬리(tailing)가 있는 비직선 생존 곡선일 수 있습니다. 직선 부분만 골라 맞추세요.']);
+  if (r.D2 > 0 && Math.abs(r.D2/r.D - 1) > 0.1) n.push(['', '두 점 법은 고른 두 점의 오차에 크게 좌우됩니다. 다른 두 점을 골라 결과가 얼마나 달라지는지 보세요.']);
+  $('#dNotes').innerHTML = notesHTML(n);
+  REDRAW.forEach(fn => fn());
+}
+function dDraw(cv){
+  const {ctx, W, H} = fit(cv, 0.52, 300, 460);
+  const r = dCalc(); if (!r.reg) return;
+  const ink = tok('--ink'), acc = tok('--accent'), hot = tok('--hot'), mut = tok('--muted');
+  const b = {x:66, y:22, w:W - 66 - 20, h:H - 22 - 50};
+  const tmax = Math.max(...r.x)*1.08 || 1, ymin = Math.floor(Math.min(...r.y, r.reg.b + r.reg.m*tmax) - 0.2), ymax = Math.ceil(Math.max(...r.y) + 0.15);
+  const ax = axes(ctx, b, {x0:0, x1:tmax, y0:ymin, y1:ymax, ylog:true, ylab:'생존 수 N (CFU/mL)', xlab:'가열 시간 (min)'});
+  poly(ctx, b, [[ax.sx(0), ax.sy(r.reg.b)], [ax.sx(tmax), ax.sy(r.reg.b + r.reg.m*tmax)]], acc, 2.4);
+  const p1 = r.rows[DV.i1], p2 = r.rows[DV.i2];
+  if (p1 && p2 && DV.i1 !== DV.i2){ const m2 = (Math.log10(p2[1]) - Math.log10(p1[1]))/(p2[0] - p1[0]), c2 = Math.log10(p1[1]) - m2*p1[0];
+    poly(ctx, b, [[ax.sx(0), ax.sy(c2)], [ax.sx(tmax), ax.sy(c2 + m2*tmax)]], hot, 1.8, [6, 4]); }
+  r.rows.forEach((p, i) => dot(ctx, ax.sx(p[0]), ax.sy(r.y[i]), (i === DV.i1 || i === DV.i2) ? 6 : 4.5, (i === DV.i1 || i === DV.i2) ? hot : ink, tok('--panel')));
+  if (r.D > 0){ // D 삼각형
+    let yt = Math.floor(r.reg.b); let ta = (yt - r.reg.b)/r.reg.m;
+    while (ta + r.D > tmax && yt > ymin + 1){ yt++; ta = (yt - r.reg.b)/r.reg.m; if (ta < 0){ break; } }
+    if (ta < 0){ yt = Math.floor(r.reg.b); ta = (yt - r.reg.b)/r.reg.m; }
+    const Xa = ax.sx(ta), Xb = ax.sx(ta + r.D), Ya = ax.sy(yt), Yb = ax.sy(yt - 1);
+    ctx.save(); ctx.fillStyle = acc; ctx.globalAlpha = .1; ctx.beginPath(); ctx.moveTo(Xa, Ya); ctx.lineTo(Xb, Ya); ctx.lineTo(Xb, Yb); ctx.closePath(); ctx.fill(); ctx.restore();
+    seg2(ctx, Xa, Ya, Xb, Ya, acc, [], 2); seg2(ctx, Xb, Ya, Xb, Yb, acc, [], 2);
+    label(ctx, `D = ${f(r.D, 3)} min`, (Xa + Xb)/2, Ya - 24, acc, b, 'center');
+    txt(ctx, '1 log', Xb + 6, (Ya + Yb)/2 + 4, acc, 'left', `600 11px ${MONO}`);
+  }
+  txt(ctx, `log N = ${f(r.reg.b, 4)} − t/${f(r.D, 4)}`, b.x + b.w - 8, b.y + 16, acc, 'right', `600 12px ${MONO}`);
+}
+
+/* ======================================================================
+   3. Z VALUE
+   ====================================================================== */
+const ZV = {D121:1.0, z:10, T0:105, dT:5, n:6, noise:0.05, gen:'', Tx:115};
+function zGen(){
+  const lines = ['# 온도 (°C), D값 (min)'];
+  for (let i = 0; i < ZV.n; i++){ const T = ZV.T0 + i*ZV.dT, l = Math.log10(DT_at(ZV.D121, TREF, ZV.z, T)) + ZV.noise*gauss(); lines.push(`${T}, ${Number((10**l).toPrecision(3))}`); }
+  ZV.gen = lines.join('\n'); $('#zData').value = ZV.gen; zUpdate();
+}
+function zBuild(){
+  $('#zGen').append(inField('z_D', '참값 D<sub>121.1</sub>', 'min', ZV.D121, v => { ZV.D121 = Math.max(1e-4, v); }),
+    inField('z_z', '참값 z', '°C', ZV.z, v => { ZV.z = Math.max(1, v); }),
+    inField('z_T0', '첫 온도', '°C', ZV.T0, v => { ZV.T0 = v; }),
+    inField('z_dT', '온도 간격', '°C', ZV.dT, v => { ZV.dT = Math.max(0.5, v); }),
+    inField('z_n', '측정 온도 수', '개', ZV.n, v => { ZV.n = clamp(Math.round(v), 2, 12); }, 1),
+    inField('z_s', '측정 오차 (log)', '±', ZV.noise, v => { ZV.noise = clamp(v, 0, 0.5); }));
+  $('#zAsk').append(inField('z_Tx', '읽을 온도 T', '°C', ZV.Tx, v => { ZV.Tx = v; zUpdate(); }));
+  $('#zNew').onclick = zGen; $('#zData').addEventListener('input', () => zUpdate());
+}
+function zCalc(){
+  const rows = parseRows($('#zData').value).filter(r => r[1] > 0).sort((a, b) => a[0] - b[0]);
+  const x = rows.map(r => r[0]), y = rows.map(r => Math.log10(r[1])), reg = linreg(x, y);
+  const z = reg && reg.m < 0 ? -1/reg.m : NaN;
+  return {rows, x, y, reg, z, D121:reg ? 10**(reg.b + reg.m*TREF) : NaN, Dx:reg ? 10**(reg.b + reg.m*ZV.Tx) : NaN};
+}
+function zUpdate(){
+  const r = zCalc();
+  $('#zTiles').innerHTML = tilesHTML([['z (회귀)', f(r.z, 4), '°C', 'key'], ['D<sub>121.1</sub> (직선에서)', f(r.D121, 4), 'min'],
+    [`D<sub>${t1(ZV.Tx)}</sub>`, f(r.Dx, 4), 'min'], ['결정계수 R²', r.reg ? r.reg.r2.toFixed(4) : '—', '']]);
+  if (!r.reg){ $('#zWork').innerHTML = '<li>데이터가 두 줄 이상 필요합니다.</li>'; return; }
+  const g = r.reg, a = r.rows[0], c = r.rows[r.rows.length - 1];
+  const z2 = (c[0] - a[0])/(Math.log10(a[1]) - Math.log10(c[1]));
+  $('#zWork').innerHTML = `
+    <li><b>① log D를 구한다</b><span class="eq">${r.rows.map((p, i) => `${p[0]} °C: log ${p[1]} = ${r.y[i].toFixed(3)}`).join(' · ')}</span></li>
+    <li><b>② 최소제곱 직선 log D = a + m T</b><span class="formula">m = ${f(g.m, 4)} °C⁻¹, &nbsp; a = ${f(g.b, 4)} &nbsp;→&nbsp; z = −1/m = ${f(r.z, 4)} °C</span></li>
+    <li><b>③ 두 점 (처음과 끝)으로 확인</b><span class="formula">z = ${fr(`${c[0]} − ${a[0]}`, `log ${a[1]} − log ${c[1]}`)} = ${fr(f(c[0] - a[0], 4), (Math.log10(a[1]) - Math.log10(c[1])).toFixed(3))} = ${f(z2, 4)} °C</span></li>
+    <li><b>④ ${t1(ZV.Tx)} °C에서의 D</b><span class="formula">D<sub>T</sub> = D<sub>121.1</sub> × 10<sup>(121.1 − T)/z</sup> = ${f(r.D121, 4)} × 10<sup>(121.1 − ${t1(ZV.Tx)})/${f(r.z, 4)}</sup> = ${f(r.Dx, 4)} min</span></li>`;
+  const n = [];
+  if ($('#zData').value === ZV.gen && ZV.gen) n.push(['good', `가상 실험의 참값: z = ${f(ZV.z, 4)} °C, D<sub>121.1</sub> = ${f(ZV.D121, 4)} min. 회귀로 구한 z의 오차 ${f(Math.abs(r.z/ZV.z - 1)*100, 2)} %.`]);
+  n.push(['', `온도를 z(${f(r.z, 3)} °C)만큼 올리면 D가 1/10, 2z 올리면 1/100 이 됩니다. Q<sub>10</sub> = 10<sup>10/z</sup> = ${f(10**(10/r.z), 3)} (10 °C 올릴 때 사멸 속도가 커지는 배수).`]);
+  $('#zNotes').innerHTML = notesHTML(n);
+  REDRAW.forEach(fn => fn());
+}
+function zDraw(cv){
+  const {ctx, W, H} = fit(cv, 0.52, 300, 460);
+  const r = zCalc(); if (!r.reg) return;
+  const acc = tok('--accent'), hot = tok('--hot'), ink = tok('--ink');
+  const b = {x:66, y:22, w:W - 66 - 20, h:H - 22 - 50};
+  const xs = [...r.x, ZV.Tx, TREF], T0 = Math.min(...xs) - 3, T1 = Math.max(...xs) + 3;
+  const ys = [r.reg.b + r.reg.m*T0, r.reg.b + r.reg.m*T1], y0 = Math.floor(Math.min(...ys, ...r.y) - 0.1), y1 = Math.ceil(Math.max(...ys, ...r.y) + 0.1);
+  const ax = axes(ctx, b, {x0:T0, x1:T1, y0, y1, ylog:true, ylab:'D값 (min)', xlab:'온도 (°C)'});
+  poly(ctx, b, [[ax.sx(T0), ax.sy(ys[0])], [ax.sx(T1), ax.sy(ys[1])]], acc, 2.4);
+  r.rows.forEach((p, i) => dot(ctx, ax.sx(p[0]), ax.sy(r.y[i]), 5, ink, tok('--panel')));
+  if (r.z > 0){ // z 삼각형: 한 log 주기
+    let yt = Math.ceil(r.reg.b + r.reg.m*T0) ; if (yt > y1) yt = y1; let Ta = (yt - r.reg.b)/r.reg.m;
+    if (Ta < T0) { yt--; Ta = (yt - r.reg.b)/r.reg.m; }
+    if (Ta + r.z > T1){ yt = Math.floor(r.reg.b + r.reg.m*T0); Ta = (yt - r.reg.b)/r.reg.m; }
+    const Xa = ax.sx(Ta), Xb = ax.sx(Ta + r.z), Ya = ax.sy(yt), Yb = ax.sy(yt - 1);
+    seg2(ctx, Xa, Ya, Xb, Ya, acc, [], 2); seg2(ctx, Xb, Ya, Xb, Yb, acc, [], 2);
+    label(ctx, `z = ${f(r.z, 3)} °C`, (Xa + Xb)/2, Ya - 24, acc, b, 'center');
+    txt(ctx, '1 log', Xb + 6, (Ya + Yb)/2 + 4, acc, 'left', `600 11px ${MONO}`);
+  }
+  const Xx = ax.sx(ZV.Tx), Yx = ax.sy(Math.log10(r.Dx));
+  seg2(ctx, Xx, b.y + b.h, Xx, Yx, hot, [5, 4], 1.6); seg2(ctx, Xx, Yx, b.x, Yx, hot, [5, 4], 1.6); dot(ctx, Xx, Yx, 5, hot);
+  label(ctx, `D${t1(ZV.Tx)} = ${f(r.Dx, 3)} min`, b.x + 6, Yx + 6, hot, b);
+  const Xr = ax.sx(TREF), Yr = ax.sy(Math.log10(r.D121)); dot(ctx, Xr, Yr, 4, acc);
+  txt(ctx, `121.1 °C`, Xr + 6, Yr - 6, acc, 'left', `500 11px ${MONO}`);
+}
+
+/* ======================================================================
+   4. F0 — 감소지수, F값, TDT 곡선
+   ====================================================================== */
+const SV = {D:0.21, Tr:121.1, z:10, mode:'n', n:12, N0:100, x:9, T:115};
+function sCalc(){ const D121 = DT_at(SV.D, SV.Tr, SV.z, TREF), n = SV.mode === 'n' ? SV.n : Math.log10(SV.N0) + SV.x;
+  const F0 = n*D121, DT = DT_at(SV.D, SV.Tr, SV.z, SV.T), FT = n*DT; return {D121, n, F0, DT, FT, logN0:SV.mode === 'n' ? Math.min(SV.n, 6) : Math.log10(SV.N0)}; }
+function sBuild(){
+  presetChips($('#sOrgs'), ORGS.filter(o => o.Tr > 100), o => { Object.assign(SV, {D:o.D, Tr:o.Tr, z:o.z}); ['D','Tr','z'].forEach(k => setVal('s_' + k, SV[k])); sUpdate(); });
+  $('#sRes').append(inField('s_D', 'D<sub>ref</sub>', 'min', SV.D, v => { SV.D = Math.max(1e-4, v); sUpdate(); }),
+    inField('s_Tr', 'T<sub>ref</sub>', '°C', SV.Tr, v => { SV.Tr = v; sUpdate(); }),
+    inField('s_z', 'z', '°C', SV.z, v => { SV.z = Math.max(1, v); sUpdate(); }));
+  segBuild($('#sMode'), [['n', 'n 직접 입력'], ['p', '균수 · 부패 확률']], SV.mode, v => { SV.mode = v; sShow(); sUpdate(); });
+  $('#sN').append(inField('s_n', '감소지수 n', 'log', SV.n, v => { SV.n = Math.max(0.1, v); sUpdate(); }),
+    inField('s_N0', '용기당 초기 균수 N<sub>0</sub>', '개/용기', SV.N0, v => { SV.N0 = Math.max(1e-3, v); sUpdate(); }),
+    inField('s_x', '허용 부패 확률 10<sup>−x</sup>의 x', '', SV.x, v => { SV.x = Math.max(0, v); sUpdate(); }));
+  $('#sT').append(inField('s_T', '살균 온도 T', '°C', SV.T, v => { SV.T = v; $('#sTr').value = v; sUpdate(); }));
+  $('#sTr').oninput = e => { SV.T = +e.target.value; setVal('s_T', SV.T); sUpdate(); };
+  sShow();
+}
+function sShow(){ showF('s_n', SV.mode === 'n'); showF('s_N0', SV.mode === 'p'); showF('s_x', SV.mode === 'p'); }
+function sUpdate(){
+  const r = sCalc(), zStd = Math.abs(SV.z - 10) < 1e-6, Fs = zStd ? 'F₀' : `F<sub>121.1</sub><sup>${f(SV.z, 3)}</sup>`;
+  $('#sTiles').innerHTML = tilesHTML([['감소지수 n', f(r.n, 4), 'log 감소'], ['D<sub>121.1</sub>', f(r.D121, 4), 'min'],
+    [Fs, f(r.F0, 4), 'min (121.1 °C 기준)', 'key'], [`F<sub>${t1(SV.T)}</sub>`, f(r.FT, 4), `min (${t1(SV.T)} °C에서 필요한 시간)`]]);
+  $('#sWork').innerHTML = `
+    <li><b>① 감소지수 n</b>${SV.mode === 'n' ? `<span class="formula">n = ${f(r.n, 4)} (예: 12D → n = 12)</span>` :
+      `<span class="formula">n = log N<sub>0</sub> − log N = log(${f(SV.N0, 4)}) − log(10<sup>−${f(SV.x, 3)}</sup>) = ${f(Math.log10(SV.N0), 4)} + ${f(SV.x, 3)} = ${f(r.n, 4)}</span>살균 후 N = 10<sup>−${f(SV.x, 3)}</sup> 개/용기 = 용기 ${sci(10**SV.x, 2)}개 중 1개에 균이 남을 확률.`}</li>
+    <li><b>② 121.1 °C에서의 D값</b><span class="formula">D<sub>121.1</sub> = ${f(SV.D, 4)} × 10<sup>(${t1(SV.Tr)} − 121.1)/${f(SV.z, 3)}</sup> = ${f(r.D121, 4)} min</span></li>
+    <li><b>③ F₀ = n × D<sub>121.1</sub></b><span class="formula">${Fs} = ${f(r.n, 4)} × ${f(r.D121, 4)} = ${f(r.F0, 4)} min</span></li>
+    <li><b>④ ${t1(SV.T)} °C에서 같은 효과를 내는 시간</b><span class="formula">F<sub>T</sub> = F₀ × 10<sup>(121.1 − T)/z</sup> = ${f(r.F0, 4)} × 10<sup>(121.1 − ${t1(SV.T)})/${f(SV.z, 3)}</sup> = ${f(r.FT, 4)} min</span>
+      확인: n × D<sub>${t1(SV.T)}</sub> = ${f(r.n, 4)} × ${f(r.DT, 4)} = ${f(r.FT, 4)} min (같은 값)</li>`;
+  const n = [];
+  if (!zStd) n.push(['warn', `z = ${f(SV.z, 3)} °C 이므로 엄밀히는 F₀(z = 10 °C)가 아니라 F<sub>121.1</sub><sup>z</sup> 입니다. F₀는 z = 10 °C 기준값을 말합니다.`]);
+  const bot = 12*0.21;
+  n.push([r.F0 >= bot ? 'good' : 'bad', `C. botulinum 12D 기준 최소 F₀ = 12 × 0.21 = ${bot.toFixed(2)} min. 지금 ${f(r.F0, 3)} min 은 그 ${f(r.F0/bot, 3)}배 입니다.`]);
+  n.push(['', `TDT 곡선에서 온도를 z = ${f(SV.z, 3)} °C 낮추면 필요한 시간이 10배가 됩니다. 110 °C에서는 ${f(r.F0*10**((TREF - 110)/SV.z), 3)} min, 130 °C에서는 ${f(r.F0*10**((TREF - 130)/SV.z), 3)} min.`]);
+  $('#sNotes').innerHTML = notesHTML(n);
+  REDRAW.forEach(fn => fn());
+}
+function sDraw(cv){
+  const W0 = cv.clientWidth || 640, narrow = W0 < 700;
+  const {ctx, W, H} = fit(cv, narrow ? 1.25 : 0.46, narrow ? 600 : 330, narrow ? 860 : 480);
+  const r = sCalc(), acc = tok('--accent'), hot = tok('--hot'), mut = tok('--muted'), ink = tok('--ink');
+  // 왼쪽: 121.1 °C에서의 생존 곡선과 n log 감소
+  const P1 = narrow ? {x:0, y:0, w:W, h:H/2} : {x:0, y:0, w:W*0.45, h:H};
+  const b1 = {x:P1.x + 62, y:P1.y + 30, w:P1.w - 62 - 14, h:P1.h - 30 - 50};
+  const l0 = r.logN0, l1 = l0 - r.n;
+  const ax = axes(ctx, b1, {x0:0, x1:r.F0*1.12, y0:Math.floor(l1) - 0.4, y1:Math.ceil(l0) + 0.4, ylog:true, ylab:'용기당 생존 수', xlab:'121.1 °C에서의 시간 (min)'});
+  txt(ctx, `121.1 °C 생존 곡선: n = ${f(r.n, 3)} log 감소`, b1.x, P1.y + 18, ink, 'left', `600 12px ${FONT}`);
+  ctx.save(); ctx.fillStyle = tok('--warn'); ctx.globalAlpha = .07; ctx.fillRect(b1.x, ax.sy(0), b1.w, b1.y + b1.h - ax.sy(0)); ctx.restore();
+  const st = []; for (let m = 0; m <= Math.ceil(r.n); m++){ const t = Math.min(m*r.D121, r.F0); st.push([ax.sx(t), ax.sy(l0 - t/r.D121)]); }
+  for (let m = 1; m < r.n; m++){ const X = ax.sx(m*r.D121), Y = ax.sy(l0 - m); seg2(ctx, ax.sx((m - 1)*r.D121), ax.sy(l0 - m + 1), X, ax.sy(l0 - m + 1), tok('--line'), [], 1); seg2(ctx, X, ax.sy(l0 - m + 1), X, Y, tok('--line'), [], 1); }
+  poly(ctx, b1, [[ax.sx(0), ax.sy(l0)], [ax.sx(r.F0), ax.sy(l1)]], acc, 2.6);
+  dot(ctx, ax.sx(r.F0), ax.sy(l1), 5, hot);
+  seg2(ctx, ax.sx(r.F0), ax.sy(l1), ax.sx(r.F0), b1.y + b1.h, hot, [5, 4]);
+  label(ctx, `F₀ = ${f(r.n, 3)} × ${f(r.D121, 3)} = ${f(r.F0, 3)} min`, ax.sx(r.F0), ax.sy(l1) - 28, hot, b1, 'right');
+  txt(ctx, 'N = 1 개/용기', b1.x + 6, ax.sy(0) - 5, tok('--warn'), 'left', `500 11px ${FONT}`);
+  // 오른쪽: TDT 곡선
+  const P2 = narrow ? {x:0, y:H/2, w:W, h:H/2} : {x:W*0.45, y:0, w:W*0.55, h:H};
+  const b2 = {x:P2.x + 66, y:P2.y + 30, w:P2.w - 66 - 16, h:P2.h - 30 - 50};
+  const T0 = 100, T1 = 140, ylo = Math.floor(Math.log10(DT_at(SV.D, SV.Tr, SV.z, T1))) , yhi = Math.ceil(Math.log10(r.n*DT_at(SV.D, SV.Tr, SV.z, T0)));
+  const a2 = axes(ctx, b2, {x0:T0, x1:T1, y0:Math.max(ylo, yhi - 8), y1:yhi, ylog:true, ylab:'시간 (min)', xlab:'온도 (°C)'});
+  txt(ctx, '가열치사시간(TDT) 곡선', b2.x, P2.y + 18, ink, 'left', `600 12px ${FONT}`);
+  const line = k => [[a2.sx(T0), a2.sy(Math.log10(k*DT_at(SV.D, SV.Tr, SV.z, T0)))], [a2.sx(T1), a2.sy(Math.log10(k*DT_at(SV.D, SV.Tr, SV.z, T1)))]];
+  poly(ctx, b2, line(1), mut, 1.8, [6, 4]); poly(ctx, b2, line(r.n), acc, 2.6);
+  const X = a2.sx(SV.T), Y = a2.sy(Math.log10(r.FT)), Xr = a2.sx(TREF), Yr = a2.sy(Math.log10(r.F0));
+  seg2(ctx, X, b2.y + b2.h, X, Y, hot, [5, 4]); seg2(ctx, X, Y, b2.x, Y, hot, [5, 4]); dot(ctx, X, Y, 5, hot);
+  dot(ctx, Xr, Yr, 5, acc, tok('--panel'));
+  label(ctx, `F${t1(SV.T)} = ${f(r.FT, 3)} min`, b2.x + 6, Y + 4, hot, b2);
+  label(ctx, `F₀ = ${f(r.F0, 3)}`, Xr + 8, Yr - 26, acc, b2);
+  // n 간격 화살표
+  const Xm = a2.sx(132), Ya = a2.sy(Math.log10(DT_at(SV.D, SV.Tr, SV.z, 132))), Yb = a2.sy(Math.log10(r.n*DT_at(SV.D, SV.Tr, SV.z, 132)));
+  if (Yb > b2.y && Ya < b2.y + b2.h){ arrowL(ctx, Xm, Ya, Xm, Yb + 2, mut, 1.4); txt(ctx, `n = ${f(r.n, 3)} log`, Xm + 6, (Ya + Yb)/2 + 4, mut, 'left', `600 11px ${MONO}`); }
+  txt(ctx, `기울기 −1/z (z = ${f(SV.z, 3)} °C)`, b2.x + b2.w - 6, b2.y + 16, acc, 'right', `500 11px ${MONO}`);
+}
+
+/* ======================================================================
+   5. ACTIVATION ENERGY ↔ z
+   ====================================================================== */
+const EV = {mode:'z', Ea:297.6, z:10, Tr:121.1, T1:111.1, T2:131.1};
+const eaFromZ = (z, T1, T2) => LN10*RG*K(T1)*K(T2)/z/1000;     // kJ/mol
+const zFromEa = (Ea, T1, T2) => LN10*RG*K(T1)*K(T2)/(Ea*1000);
+const E_SETS = [
+  {label:'세균 포자 (z 10 °C)', z:10, Tr:121.1, T1:111.1, T2:131.1},
+  {label:'영양세포 (z 6 °C)', z:6, Tr:65, T1:60, T2:70},
+  {label:'비타민 B₁ (z 25 °C)', z:25, Tr:121.1, T1:111.1, T2:131.1},
+  {label:'엽록소·녹색 (z 40 °C)', z:40, Tr:121.1, T1:111.1, T2:131.1},
+  {label:'효소 퍼옥시다아제 (z 30 °C)', z:30, Tr:121.1, T1:111.1, T2:131.1},
+];
+function eCalc(){ const Ea = EV.mode === 'Ea' ? EV.Ea : eaFromZ(EV.z, EV.Tr, EV.Tr);
+  const zr = zFromEa(Ea, EV.Tr, EV.Tr), z12 = zFromEa(Ea, EV.T1, EV.T2); return {Ea, zr, z12, Q10:10**(10/zr)}; }
+function eBuild(){
+  presetChips($('#eSets'), E_SETS, p => { Object.assign(EV, p); EV.mode = 'z'; segSet($('#eMode'), 'z'); eShow(); EV.Ea = eaFromZ(EV.z, EV.Tr, EV.Tr);
+    ['z','Tr','T1','T2'].forEach(k => setVal('e_' + k, EV[k])); setVal('e_Ea', +EV.Ea.toFixed(1)); eUpdate(); });
+  segBuild($('#eMode'), [['z', 'z → E<sub>a</sub>'], ['Ea', 'E<sub>a</sub> → z']], EV.mode, v => { const r = eCalc(); EV.mode = v; EV.Ea = +r.Ea.toFixed(1); EV.z = +r.zr.toFixed(2); setVal('e_Ea', EV.Ea); setVal('e_z', EV.z); eShow(); eUpdate(); });
+  $('#eIn').append(inField('e_z', 'z (T<sub>ref</sub> 부근)', '°C', EV.z, v => { EV.z = Math.max(0.5, v); eUpdate(); }),
+    inField('e_Ea', '활성화에너지 E<sub>a</sub>', 'kJ/mol', EV.Ea, v => { EV.Ea = Math.max(1, v); eUpdate(); }),
+    inField('e_Tr', '기준 온도 T<sub>ref</sub>', '°C', EV.Tr, v => { EV.Tr = v; eUpdate(); }));
+  $('#eRange').append(inField('e_T1', 'T<sub>1</sub>', '°C', EV.T1, v => { EV.T1 = v; eUpdate(); }), inField('e_T2', 'T<sub>2</sub>', '°C', EV.T2, v => { EV.T2 = v; eUpdate(); }));
+  eShow();
+}
+function eShow(){ showF('e_z', EV.mode === 'z'); showF('e_Ea', EV.mode === 'Ea'); }
+function eUpdate(){
+  const r = eCalc(), T1 = K(EV.T1), T2 = K(EV.T2), Tr = K(EV.Tr);
+  $('#eTiles').innerHTML = tilesHTML([['활성화에너지 E<sub>a</sub>', f(r.Ea, 4), 'kJ/mol', EV.mode === 'z' ? 'key' : ''], [`z (${t1(EV.T1)} ~ ${t1(EV.T2)} °C)`, f(r.z12, 4), '°C', EV.mode === 'Ea' ? 'key' : ''],
+    [`z (T<sub>ref</sub> = ${t1(EV.Tr)} °C 부근)`, f(r.zr, 4), '°C'], ['Q<sub>10</sub> = 10<sup>10/z</sup>', f(r.Q10, 4), '10 °C 상승 시 속도 배수']]);
+  $('#eWork').innerHTML = (EV.mode === 'z' ? `
+    <li><b>① z에서 E<sub>a</sub> (T<sub>ref</sub> 부근, T<sub>1</sub> ≈ T<sub>2</sub> ≈ T<sub>ref</sub>)</b><span class="formula">E<sub>a</sub> = ${fr('2.303 R T<sub>ref</sub>²', 'z')} = ${fr(`2.303 × 8.314 × ${f(Tr, 5)}²`, f(EV.z, 4))} = ${f(r.Ea*1000, 4)} J/mol = ${f(r.Ea, 4)} kJ/mol</span></li>` :
+    `<li><b>① E<sub>a</sub>에서 T<sub>ref</sub> 부근의 z</b><span class="formula">z = ${fr('2.303 R T<sub>ref</sub>²', 'E<sub>a</sub>')} = ${fr(`2.303 × 8.314 × ${f(Tr, 5)}²`, f(r.Ea*1000, 4))} = ${f(r.zr, 4)} °C</span></li>`) + `
+    <li><b>② 온도 구간 ${t1(EV.T1)} ~ ${t1(EV.T2)} °C의 z</b><span class="formula">z = ${fr('2.303 R T₁ T₂', 'E<sub>a</sub>')} = ${fr(`2.303 × 8.314 × ${f(T1, 5)} × ${f(T2, 5)}`, f(r.Ea*1000, 4))} = ${f(r.z12, 4)} °C</span></li>
+    <li><b>③ 두 모델로 D 비 비교 (T<sub>ref</sub>와 T<sub>2</sub>)</b><span class="formula">Arrhenius: log(D<sub>ref</sub>/D<sub>2</sub>) = ${fr('E<sub>a</sub>', '2.303R')}(${fr('1', 'T<sub>ref</sub>')} − ${fr('1', 'T₂')}) = ${(r.Ea*1000/(LN10*RG)*(1/Tr - 1/T2)).toFixed(4)} &nbsp;|&nbsp; z 모델: (T₂ − T<sub>ref</sub>)/z = ${((EV.T2 - EV.Tr)/r.zr).toFixed(4)}</span></li>`;
+  const a = [];
+  const dev = T => { const t = K(T); return (r.Ea*1000/(LN10*RG)*(1/t - 1/Tr)) - (EV.Tr - T)/r.zr; };
+  a.push(['', `T<sub>ref</sub> ± 20 °C에서 두 모델의 log D 차이: ${f(Math.abs(dev(EV.Tr - 20)), 2)}, ${f(Math.abs(dev(EV.Tr + 20)), 2)} log (D 비로 ${f(10**Math.abs(dev(EV.Tr - 20)), 3)}배, ${f(10**Math.abs(dev(EV.Tr + 20)), 3)}배).`]);
+  a.push(['good', `포자(z ≈ 10 °C, E<sub>a</sub> ≈ 300 kJ/mol)와 비교: 같은 10 °C 상승에서 포자 사멸은 10배 빨라지지만 이 대상의 반응은 ${f(r.Q10, 3)}배 빨라집니다.`]);
+  $('#eNotes').innerHTML = notesHTML(a);
+  REDRAW.forEach(fn => fn());
+}
+function eDraw(cv){
+  const W0 = cv.clientWidth || 640, narrow = W0 < 700;
+  const {ctx, W, H} = fit(cv, narrow ? 1.2 : 0.44, narrow ? 600 : 320, narrow ? 860 : 460);
+  const r = eCalc(), acc = tok('--accent'), hot = tok('--hot'), ink = tok('--ink'), Tr = K(EV.Tr);
+  const P1 = narrow ? {x:0, y:0, w:W, h:H/2} : {x:0, y:0, w:W*0.55, h:H};
+  const b1 = {x:P1.x + 66, y:P1.y + 30, w:P1.w - 66 - 14, h:P1.h - 30 - 50};
+  const T0 = EV.Tr - 40, T1 = EV.Tr + 30;
+  const lA = T => r.Ea*1000/(LN10*RG)*(1/K(T) - 1/Tr), lZ = T => (EV.Tr - T)/r.zr;
+  const yv = [lA(T0), lA(T1), lZ(T0), lZ(T1)];
+  const a1 = axes(ctx, b1, {x0:T0, x1:T1, y0:Math.floor(Math.min(...yv)), y1:Math.ceil(Math.max(...yv)), ylog:true, ylab:'D / D_ref', xlab:'온도 (°C)'});
+  txt(ctx, 'log D 대 T: Arrhenius는 약간 휜다', b1.x, P1.y + 18, ink, 'left', `600 12px ${FONT}`);
+  ctx.save(); ctx.fillStyle = GREEN; ctx.globalAlpha = .12; ctx.fillRect(a1.sx(Math.min(EV.T1, EV.T2)), b1.y, Math.abs(a1.sx(EV.T2) - a1.sx(EV.T1)), b1.h); ctx.restore();
+  const pA = [], pZ = []; for (let i = 0; i <= 120; i++){ const T = T0 + (T1 - T0)*i/120; pA.push([a1.sx(T), a1.sy(lA(T))]); pZ.push([a1.sx(T), a1.sy(lZ(T))]); }
+  poly(ctx, b1, pZ, hot, 1.8, [6, 4]); poly(ctx, b1, pA, acc, 2.6);
+  dot(ctx, a1.sx(EV.Tr), a1.sy(0), 5, ink, tok('--panel'));
+  txt(ctx, `T_ref`, a1.sx(EV.Tr) + 7, a1.sy(0) - 7, ink, 'left', `500 11px ${MONO}`);
+  // 오른쪽: ln k 대 1000/T
+  const P2 = narrow ? {x:0, y:H/2, w:W, h:H/2} : {x:W*0.55, y:0, w:W*0.45, h:H};
+  const b2 = {x:P2.x + 58, y:P2.y + 30, w:P2.w - 58 - 16, h:P2.h - 30 - 50};
+  const x0 = 1000/K(T1), x1 = 1000/K(T0), lk = x => -r.Ea*1000/RG*(x/1000 - 1/Tr);
+  const a2 = axes(ctx, b2, {x0, x1, y0:Math.floor(lk(x1)), y1:Math.ceil(lk(x0)), ylab:'ln(k / k_ref)', xlab:'1000 / T (K⁻¹)'});
+  txt(ctx, 'Arrhenius 도시: 직선', b2.x, P2.y + 18, ink, 'left', `600 12px ${FONT}`);
+  poly(ctx, b2, [[a2.sx(x0), a2.sy(lk(x0))], [a2.sx(x1), a2.sy(lk(x1))]], acc, 2.6);
+  txt(ctx, `기울기 = −E_a/R = ${f(-r.Ea*1000/RG, 4)} K`, b2.x + b2.w - 6, b2.y + b2.h - 10, acc, 'right', `600 11px ${MONO}`);
+}
+
+/* ======================================================================
+   6. LETHAL RATE
+   ====================================================================== */
+const LV = {z:10, Tq:115, T0:40, TR:121.1, f:25, th:45, Tw:20, tc:30, prog:1};
+function lProfile(){ const ts = [], Ts = [], dt = 0.1, jh = 1.6, jc = 1.41;
+  const Th = t => LV.TR - (LV.TR - LV.T0)*Math.min(1, jh*10**(-t/LV.f));
+  const Te = Th(LV.th);
+  for (let t = 0; t <= LV.th + LV.tc + 1e-9; t += dt){ ts.push(t); Ts.push(t <= LV.th ? Th(t) : LV.Tw + (Te - LV.Tw)*Math.min(1, jc*10**(-(t - LV.th)/LV.f))); }
+  const F = Fint(ts, Ts, LV.z); return {ts, Ts, F, Te}; }
+function lBuild(){
+  $('#lIn').append(inField('l_z', 'z', '°C', LV.z, v => { LV.z = Math.max(1, v); lUpdate(); }),
+    inField('l_T', '온도 T', '°C', LV.Tq, v => { LV.Tq = v; $('#lTr').value = v; lUpdate(); }));
+  $('#lTr').oninput = e => { LV.Tq = +e.target.value; setVal('l_T', LV.Tq); lUpdate(); };
+  $('#lProf').append(inField('l_T0', '초기 온도 T<sub>0</sub>', '°C', LV.T0, v => { LV.T0 = v; lUpdate(true); }),
+    inField('l_TR', '가열 매체 T<sub>R</sub>', '°C', LV.TR, v => { LV.TR = v; lUpdate(true); }),
+    inField('l_f', '가열 속도 f', 'min', LV.f, v => { LV.f = Math.max(1, v); lUpdate(true); }),
+    inField('l_th', '가열 시간', 'min', LV.th, v => { LV.th = Math.max(1, v); lUpdate(true); }),
+    inField('l_Tw', '냉각수 온도', '°C', LV.Tw, v => { LV.Tw = v; lUpdate(true); }),
+    inField('l_tc', '냉각 시간', 'min', LV.tc, v => { LV.tc = Math.max(0, v); lUpdate(true); }));
+  $('#lReplay').onclick = () => { LV.prog = 0; };
+}
+function lUpdate(replay){
+  const L = Lr(LV.Tq, LV.z), pr = lProfile();
+  const iHeat = pr.ts.findIndex(t => t >= LV.th), Fh = pr.F[iHeat], Fc = pr.F[pr.F.length - 1] - Fh;
+  $('#lTiles').innerHTML = tilesHTML([[`치사율 L (${t1(LV.Tq)} °C)`, f(L, 4), '121.1 °C 분 / T 분', 'key'], [`${t1(LV.Tq)} °C에서 1 min =`, f(L, 4), 'min @121.1 °C'],
+    ['F₀ = 곡선 아래 면적', f(pr.F[pr.F.length - 1], 4), 'min'], ['최고 온도', t1(Math.max(...pr.Ts)), `°C · 냉각 중 F₀ ${f(Fc, 3)} min`]]);
+  let rows = ''; for (let T = 100; T <= 130; T++){ const l = Lr(T, LV.z); rows += `<tr class="${Math.abs(T - LV.Tq) < 0.5 ? 'hl' : ''}"><td>${T}</td><td>${l < 0.01 ? l.toExponential(3) : l.toFixed(4)}</td><td>${f(1/l, 4)}</td></tr>`; }
+  $('#lTable').innerHTML = `<table class="cmp"><tr><th>T (°C)</th><th>L = 10^((T−121.1)/${f(LV.z, 3)})</th><th>1/L: 121.1 °C 1분과 같은 효과의 시간 (min)</th></tr>${rows}</table>`;
+  let sum = 0, ex = []; for (let t = 0; t <= Math.min(6, LV.th); t++){ const T = interp(pr.ts, pr.Ts, t); ex.push(`${t}분 ${t1(T)} °C → L = ${f(Lr(T, LV.z), 3)}`); }
+  $('#lWork').innerHTML = `
+    <li><b>① 치사율</b><span class="formula">L = 10<sup>(${t1(LV.Tq)} − 121.1)/${f(LV.z, 3)}</sup> = 10<sup>${((LV.Tq - TREF)/LV.z).toFixed(3)}</sup> = ${f(L, 4)}</span>즉 ${t1(LV.Tq)} °C에서 1분 가열 = 121.1 °C에서 ${f(L, 4)}분 가열. 121.1 °C 1분과 같은 효과를 얻으려면 ${f(1/L, 4)}분이 필요합니다.</li>
+    <li><b>② 온도 이력을 치사율로 바꾼다</b><span class="eq">${ex.join(' · ')} …</span></li>
+    <li><b>③ 면적 = F₀</b><span class="formula">F₀ = ∫ L dt = 가열 중 ${f(Fh, 4)} + 냉각 중 ${f(Fc, 4)} = ${f(pr.F[pr.F.length - 1], 4)} min</span>냉각 중 면적이 전체의 ${f(Fc/pr.F[pr.F.length - 1]*100, 3)} % 입니다.</li>`;
+  if (replay) LV.prog = 0;
+  REDRAW.forEach(fn => fn());
+}
+function lDraw1(cv){
+  const {ctx, W, H} = fit(cv, 0.42, 280, 420);
+  const acc = tok('--accent'), hot = tok('--hot'), mut = tok('--muted');
+  const b = {x:66, y:18, w:W - 66 - 20, h:H - 18 - 50};
+  const T0 = 95, T1 = 135, ax = axes(ctx, b, {x0:T0, x1:T1, y0:Math.floor((T0 - TREF)/8), y1:Math.ceil((T1 - TREF)/8), ylog:true, ylab:'치사율 L', xlab:'온도 (°C)'});
+  [8, 12].forEach(z => poly(ctx, b, [[ax.sx(T0), ax.sy((T0 - TREF)/z)], [ax.sx(T1), ax.sy((T1 - TREF)/z)]], mut, 1.3, [5, 4]));
+  [8, 12].forEach(z => txt(ctx, `z=${z}`, ax.sx(T1) - 4, ax.sy((T1 - TREF)/z) + (z === 8 ? -6 : 14), mut, 'right', `500 10px ${MONO}`));
+  poly(ctx, b, [[ax.sx(T0), ax.sy((T0 - TREF)/LV.z)], [ax.sx(T1), ax.sy((T1 - TREF)/LV.z)]], acc, 2.6);
+  seg2(ctx, ax.sx(TREF), b.y + b.h, ax.sx(TREF), ax.sy(0), mut, [2, 3], 1); seg2(ctx, b.x, ax.sy(0), ax.sx(TREF), ax.sy(0), mut, [2, 3], 1);
+  txt(ctx, 'L = 1 at 121.1 °C', ax.sx(TREF) + 6, ax.sy(0) + 14, mut, 'left', `500 11px ${MONO}`);
+  const X = ax.sx(LV.Tq), Y = ax.sy((LV.Tq - TREF)/LV.z);
+  seg2(ctx, X, b.y + b.h, X, Y, hot, [5, 4]); seg2(ctx, X, Y, b.x, Y, hot, [5, 4]); dot(ctx, X, Y, 5, hot);
+  label(ctx, `L = ${f(Lr(LV.Tq, LV.z), 3)}`, b.x + 6, Y + 4, hot, b);
+}
+function lDraw2(dt){
+  if (LV.prog < 1) LV.prog = Math.min(1, LV.prog + dt/2.6);
+  const cv = $('#lScene2'), {ctx, W, H} = fit(cv, 0.46, 300, 460);
+  const pr = lProfile(), acc = tok('--accent'), hot = tok('--hot'), ink = tok('--ink');
+  const b = {x:58, y:24, w:W - 58 - 60, h:H - 24 - 50};
+  const tEnd = pr.ts[pr.ts.length - 1], Lmax = Math.max(0.5, ...pr.Ts.map(T => Lr(T, LV.z)))*1.15;
+  const ax = axes(ctx, b, {x0:0, x1:tEnd, y0:Math.min(LV.T0, LV.Tw) - 5, y1:Math.max(LV.TR, 125) + 3, ylab:'온도 (°C)', xlab:'시간 (min)', ylabOff:40});
+  const syL = rightAxis(ctx, b, 0, Lmax, '치사율 L', acc);
+  const n = Math.max(2, Math.round(pr.ts.length*LV.prog));
+  const pT = pr.ts.map((t, i) => [ax.sx(t), ax.sy(pr.Ts[i])]);
+  const pL = pr.ts.slice(0, n).map((t, i) => [ax.sx(t), syL(Lr(pr.Ts[i], LV.z))]);
+  vline(ctx, b, ax.sx(LV.th), tok('--muted'), [3, 3], 1); txt(ctx, '냉각 시작', ax.sx(LV.th) + 4, b.y + 14, tok('--muted'), 'left', `500 11px ${FONT}`);
+  area(ctx, b, pL, b.y + b.h, acc, .28); poly(ctx, b, pL, acc, 2.2); poly(ctx, b, pT, hot, 2.4);
+  const tc = pr.ts[n - 1], Fc = pr.F[n - 1];
+  vline(ctx, b, ax.sx(tc), ink, [2, 3], 1);
+  label(ctx, `t = ${t1(tc)} min · 누적 F₀ = ${f(Fc, 3)} min`, b.x + 8, b.y + 6, ink, b);
+}
+</script>
+<script>
+/* ======================================================================
+   7. HEAT PENETRATION — 캔 속 냉점의 온도
+   ====================================================================== */
+const HP = {can:'307x409', Dmm:87.3, Hmm:115.9, mode:'cond', alpha:1.5, fh:8, Ti:60, Tr0:60, TR:121.1, cut:10, hold:80, Tw:20, cool:30, t:0, play:true};
+let HSIM = null;
+const H_PRESETS = [
+  {label:'호박 퓨레 (전도)', mode:'cond', alpha:1.5, can:'307x409', Ti:60, Tr0:60, hold:80, cool:30},
+  {label:'참치 작은 캔 (전도)', mode:'cond', alpha:1.6, can:'211x300', Ti:40, Tr0:40, hold:50, cool:25},
+  {label:'콘 크림 스타일 (전도)', mode:'cond', alpha:1.6, can:'303x406', Ti:70, Tr0:70, hold:70, cool:30},
+  {label:'완두콩 브라인 (대류)', mode:'conv', fh:7, can:'303x406', Ti:60, Tr0:60, hold:12, cool:15},
+  {label:'맑은 수프 (대류)', mode:'conv', fh:5, can:'401x411', Ti:70, Tr0:70, hold:10, cool:15},
+  {label:'대형 캔 603×700 (전도)', mode:'cond', alpha:1.5, can:'603x700', Ti:60, Tr0:60, hold:230, cool:60},
+];
+const hParams = (o={}) => Object.assign({Dmm:HP.Dmm, Hmm:HP.Hmm, mode:HP.mode, alpha:HP.alpha, fh:HP.fh, Ti:HP.Ti, Tr0:HP.Tr0, TR:HP.TR, cut:HP.cut, hold:HP.hold, Tw:HP.Tw, cool:HP.cool}, o);
+const fhEst = p => p.mode === 'conv' ? p.fh : cylTheory(p).fh;
+function hSetCan(k){ const c = CANS.find(x => x.k === k) || CANS[3]; HP.can = c.k; HP.Dmm = c.D; HP.Hmm = c.H; $('#hCan').value = c.k; }
+function hBuild(){
+  $('#hCan').innerHTML = CANS.map(c => `<option value="${c.k}">${c.k.replace('x', ' × ')} (${c.D} × ${c.H} mm)</option>`).join('');
+  $('#hCan').value = HP.can; $('#hCan').onchange = e => { hSetCan(e.target.value); hUpdate(); };
+  presetChips($('#hPresets'), H_PRESETS, p => { Object.assign(HP, p); hSetCan(p.can); segSet($('#hMode'), HP.mode); hShow();
+    ['alpha','fh','Ti','Tr0','TR','cut','hold','Tw','cool'].forEach(k => setVal('h_' + k, HP[k])); HP.t = 0; hUpdate(); });
+  segBuild($('#hMode'), [['cond', '전도 가열'], ['conv', '대류 가열']], HP.mode, v => { HP.mode = v; hShow(); hUpdate(); });
+  $('#hProd').append(inField('h_alpha', '열확산계수 α', '×10⁻⁷ m²/s', HP.alpha, v => { HP.alpha = clamp(v, 0.3, 10); hUpdate(); }),
+    inField('h_fh', '가열속도 인자 f<sub>h</sub>', 'min', HP.fh, v => { HP.fh = clamp(v, 0.5, 300); hUpdate(); }));
+  $('#hTemp').append(inField('h_Ti', '제품 초기 T<sub>I</sub>', '°C', HP.Ti, v => { HP.Ti = v; hUpdate(); }),
+    inField('h_Tr0', '레토르트 시작', '°C', HP.Tr0, v => { HP.Tr0 = v; hUpdate(); }),
+    inField('h_TR', '살균 온도 T<sub>R</sub>', '°C', HP.TR, v => { HP.TR = clamp(v, 100, 150); hUpdate(); }),
+    inField('h_Tw', '냉각수', '°C', HP.Tw, v => { HP.Tw = v; hUpdate(); }));
+  $('#hTime').append(inField('h_cut', '승온시간 CUT', 'min', HP.cut, v => { HP.cut = clamp(v, 0, 60); hUpdate(); }),
+    inField('h_hold', '유지 (공정) 시간 P<sub>t</sub>', 'min', HP.hold, v => { HP.hold = clamp(v, 0, 600); hUpdate(); }),
+    inField('h_cool', '냉각 시간', 'min', HP.cool, v => { HP.cool = clamp(v, 0, 200); hUpdate(); }));
+  $('#hPlay').onclick = () => { HP.play = !HP.play; $('#hPlay').textContent = HP.play ? '일시정지' : '재생'; $('#hPlay').setAttribute('aria-pressed', HP.play); };
+  $('#hTimeR').oninput = e => { HP.play = false; $('#hPlay').textContent = '재생'; $('#hPlay').setAttribute('aria-pressed', false); HP.t = HSIM.tEnd*(+e.target.value)/1000; hLive(); };
+  hShow();
+}
+function hShow(){ showF('h_alpha', HP.mode === 'cond'); showF('h_fh', HP.mode === 'conv'); }
+function hUpdate(){
+  HSIM = hpSim(hParams()); HSIM.F = Fint(HSIM.t, HSIM.Tc, 10);
+  HP.t = Math.min(HP.t, HSIM.tEnd);
+  const p = hParams(), tH = p.cut + p.hold, Tend = interp(HSIM.t, HSIM.Tc, tH);
+  let iMax = 0; HSIM.Tc.forEach((T, i) => { if (T > HSIM.Tc[iMax]) iMax = i; });
+  HSIM.tH = tH; HSIM.g = p.TR - Tend; HSIM.Tmax = HSIM.Tc[iMax]; HSIM.tMax = HSIM.t[iMax]; HSIM.Ftot = HSIM.F[HSIM.F.length - 1]; HSIM.FH = interp(HSIM.t, HSIM.F, tH);
+  $('#hLo').textContent = `${Math.round(Math.min(p.Tw, p.Ti, p.Tr0))} °C`; $('#hHi').textContent = `${Math.round(p.TR)} °C`;
+  const th = cylTheory(p);
+  $('#hWork').innerHTML = p.mode === 'cond' ? `
+    <li><b>지배 방정식 (축대칭 원통, 전도)</b><span class="formula">${fr('∂T', '∂t')} = α [ ${fr('1', 'r')}${fr('∂', '∂r')}(r${fr('∂T', '∂r')}) + ${fr('∂²T', '∂z²')} ]</span>열전달 실험실 3의 비정상 열전도 방정식을 원통 좌표로 쓴 것입니다.</li>
+    <li><b>수치 해법</b>반지름 14칸 × 반높이 16칸 격자, 양해법(explicit 유한차분), 시간 간격 Δt ≈ ${f(Math.min(0.85/(p.alpha*6e-6*(4/(p.Dmm/28000)**2 + 2/(p.Hmm/32000)**2)), 0.1), 3)} min. 위아래 대칭이므로 캔의 위쪽 절반만 계산합니다.</li>
+    <li><b>경계 조건</b>캔 표면 온도 = 레토르트 온도 (증기 응축의 h가 매우 크다고 가정). 냉각수는 2분 동안 바뀐다고 봅니다.</li>
+    <li><b>이론값과 비교</b>유한 원통 중심의 첫째 고유값으로 f<sub>h</sub> = 2.303 / [α((2.405/R)² + (π/H)²)] = ${f(th.fh, 4)} min, j = 1.602 × 1.273 = ${th.j.toFixed(2)} (계단 가열일 때). 공식법 탭에서 측정 곡선으로 구한 값과 비교해 보세요.</li>` : `
+    <li><b>대류 가열 모델 (집중계)</b><span class="formula">${fr('dT', 'dt')} = ${fr('2.303', 'f<sub>h</sub>')}(T<sub>retort</sub> − T)</span>내용물이 잘 섞여 온도가 고르다고 보고 열전달 실험실 3의 집중계 식을 씁니다. 2.303/f<sub>h</sub> = hA/(ρc<sub>p</sub>V)에 해당합니다.</li>
+    <li><b>냉점 위치</b>실제 대류 가열 캔에서는 바닥 쪽 중심축 위 (그림의 ●)에 열전대를 꽂습니다.</li>`;
+  const n = [];
+  n.push(['', `가열이 끝나는 순간 (t = ${t1(tH)} min) 냉점 온도 ${t1(Tend)} °C → T<sub>R</sub>과의 차 g = ${f(HSIM.g, 3)} °C.`]);
+  if (HSIM.tMax > tH + 0.3) n.push(['warn', `냉각을 시작한 뒤에도 냉점 온도가 ${f(HSIM.tMax - tH, 3)} min 동안 더 올라 최고 ${t1(HSIM.Tmax)} °C에 도달합니다 (냉각 지연).`]);
+  n.push(['good', `냉점의 F₀ (z = 10 °C): 가열 끝까지 ${f(HSIM.FH, 4)} min + 냉각 중 ${f(HSIM.Ftot - HSIM.FH, 3)} min = 총 ${f(HSIM.Ftot, 4)} min. 계산 방법은 일반법 탭에 있습니다.`]);
+  $('#hNotes').innerHTML = notesHTML(n);
+  hLive();
+  gmUpdate(); fmUpdate();
+}
+function hLive(){
+  if (!HSIM) return;
+  const T = interp(HSIM.t, HSIM.Tc, HP.t), Rt = interp(HSIM.t, HSIM.Tret, HP.t), F = interp(HSIM.t, HSIM.F, HP.t);
+  const stage = HP.t < HP.cut ? '승온' : HP.t <= HP.cut + HP.hold ? '유지' : '냉각';
+  $('#hTiles').innerHTML = tilesHTML([['시간 · 단계', t1(HP.t), `min · ${stage}`], ['레토르트 온도', t1(Rt), '°C'], ['냉점 온도', t1(T), `°C · 차이 ${t1(Rt - T)} °C`, 'key'], ['냉점 누적 F₀', f(F, 3), `min / 공정 전체 ${f(HSIM.Ftot, 3)}`]]);
+  $('#hTlab').textContent = `t = ${t1(HP.t)} / ${t1(HSIM.tEnd)} min`;
+  if (document.activeElement !== $('#hTimeR')) $('#hTimeR').value = Math.round(HP.t/HSIM.tEnd*1000);
+}
+let hAcc = 0, hPh = 0;
+function hDraw(dt){
+  if (!HSIM) return;
+  hPh += dt;
+  if (HP.play){ HP.t += dt*HSIM.tEnd/22; if (HP.t > HSIM.tEnd){ HP.t = 0; } hAcc += dt; if (hAcc > 0.15){ hAcc = 0; hLive(); } }
+  const cv = $('#hScene'), W0 = cv.clientWidth || 640, narrow = W0 < 680;
+  const {ctx, W, H} = fit(cv, narrow ? 1.35 : 0.5, narrow ? 600 : 360, narrow ? 920 : 540);
+  const p = hParams(), ink = tok('--ink'), mut = tok('--muted'), acc = tok('--accent'), hot = tok('--hot');
+  const lo = Math.min(p.Tw, p.Ti, p.Tr0), span = Math.max(1, p.TR - lo), col = T => heat((T - lo)/span);
+  const Rt = interp(HSIM.t, HSIM.Tret, HP.t), Tcp = interp(HSIM.t, HSIM.Tc, HP.t);
+  // ---- 레토르트와 캔
+  const A = narrow ? {x:0, y:0, w:W, h:300} : {x:0, y:0, w:W*0.36, h:H};
+  const vx = A.x + 14, vy = A.y + 30, vw = A.w - 28, vh = A.h - 60;
+  ctx.save(); ctx.fillStyle = col(Rt); ctx.globalAlpha = .22; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(vx, vy, vw, vh, 14) : ctx.rect(vx, vy, vw, vh); ctx.fill(); ctx.restore();
+  ctx.strokeStyle = mut; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(vx, vy, vw, vh, 14) : ctx.rect(vx, vy, vw, vh); ctx.stroke();
+  txt(ctx, `레토르트 ${t1(Rt)} °C`, vx + 10, vy + 20, ink, 'left', `600 12px ${FONT}`);
+  // 증기/물 입자
+  ctx.save(); ctx.globalAlpha = .35; ctx.fillStyle = HP.t > p.cut + p.hold ? tok('--cold') : '#ffffff';
+  for (let k = 0; k < 26; k++){ const u = (k*0.137 + hPh*0.08*(1 + k%3)) % 1, x = vx + 10 + ((k*53) % 97)/97*(vw - 20), y = vy + vh - 8 - u*(vh - 16); ctx.beginPath(); ctx.arc(x, y, 2 + (k%3), 0, 7); ctx.fill(); }
+  ctx.restore();
+  const sc = Math.min((vw - 60)/p.Dmm, (vh - 70)/p.Hmm), cw = p.Dmm*sc, ch = p.Hmm*sc, cx = vx + vw/2, cy = vy + vh/2 + 10;
+  const fi = Math.min(HSIM.frames.length - 1, Math.round(HP.t/0.5));
+  if (p.mode === 'cond' && HSIM.frames.length){
+    const F = HSIM.frames[fi], nr = HSIM.nr, nz = HSIM.nz, Wn = nr + 1, dx = (cw/2)/nr, dy = (ch/2)/nz;
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nr; i++){
+      const T = F[j*Wn + i]; ctx.fillStyle = col(T);
+      const x0 = Math.max(0, (i - 0.5)*dx), x1 = Math.min(cw/2, (i + 0.5)*dx), y0 = Math.max(0, (j - 0.5)*dy), y1 = Math.min(ch/2, (j + 0.5)*dy);
+      const w = x1 - x0 + 0.6, h = y1 - y0 + 0.6;
+      ctx.fillRect(cx + x0, cy - y1, w, h); ctx.fillRect(cx - x1, cy - y1, w, h); ctx.fillRect(cx + x0, cy + y0, w, h); ctx.fillRect(cx - x1, cy + y0, w, h);
+    }
+  } else {
+    ctx.fillStyle = col(Tcp); ctx.fillRect(cx - cw/2, cy - ch/2, cw, ch);
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 8]); ctx.lineDashOffset = -hPh*20;
+    [-1, 1].forEach(s => { ctx.beginPath(); ctx.ellipse(cx + s*cw/4, cy, cw/5, ch*0.36, 0, 0, 7); ctx.stroke(); }); ctx.restore();
+  }
+  ctx.strokeStyle = '#7d8a97'; ctx.lineWidth = 3; ctx.strokeRect(cx - cw/2, cy - ch/2, cw, ch);
+  const cpy = p.mode === 'cond' ? cy : cy + ch*0.25;
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, cy - ch/2 - 18); ctx.lineTo(cx, cpy); ctx.stroke();
+  dot(ctx, cx, cpy, 5.5, ink, '#ffffff');
+  label(ctx, `냉점 ${t1(Tcp)} °C`, cx + 10, cpy - 9, ink, {x:vx, y:vy, w:vw, h:vh});
+  txt(ctx, p.mode === 'cond' ? '전도: 냉점 = 기하학적 중심' : '대류: 냉점 = 바닥 쪽 중심축', A.x + A.w/2, A.y + A.h - 10, mut, 'center', `500 11px ${FONT}`);
+  // ---- 열침투 곡선
+  const B0 = narrow ? {x:0, y:310, w:W, h:H - 310} : {x:W*0.36, y:0, w:W*0.64, h:H};
+  const b = {x:B0.x + 56, y:B0.y + 30, w:B0.w - 56 - 58, h:B0.h - 30 - 50};
+  const tE = HSIM.tEnd, ax = axes(ctx, b, {x0:0, x1:tE, y0:Math.floor((lo - 5)/10)*10, y1:Math.ceil((p.TR + 4)/10)*10, ylab:'온도 (°C)', xlab:'시간 (min)', ylabOff:40});
+  const Fm = Math.max(1, HSIM.Ftot*1.15), syF = rightAxis(ctx, b, 0, Fm, '누적 F₀ (min)', GREEN);
+  [[0, p.cut, '승온', 'rgba(242,201,76,.16)'], [p.cut, p.cut + p.hold, '유지', 'rgba(214,69,69,.07)'], [p.cut + p.hold, tE, '냉각', 'rgba(43,108,176,.09)']].forEach(([a, c, s, fill]) => {
+    if (c <= a) return; ctx.fillStyle = fill; ctx.fillRect(ax.sx(a), b.y, ax.sx(c) - ax.sx(a), b.h); if (ax.sx(c) - ax.sx(a) > 30) txt(ctx, s, (ax.sx(a) + ax.sx(c))/2, b.y + 14, mut, 'center', `600 11px ${FONT}`); });
+  const step = Math.max(1, Math.floor(HSIM.t.length/500)), PR = [], PC = [], PF = [], PCn = [], PFn = [];
+  for (let i = 0; i < HSIM.t.length; i += step){ const X = ax.sx(HSIM.t[i]); PR.push([X, ax.sy(HSIM.Tret[i])]); PC.push([X, ax.sy(HSIM.Tc[i])]); PF.push([X, syF(HSIM.F[i])]); if (HSIM.t[i] <= HP.t){ PCn.push(PC[PC.length - 1]); PFn.push(PF[PF.length - 1]); } }
+  poly(ctx, b, PR, mut, 1.8, [6, 4]);
+  ctx.save(); ctx.globalAlpha = .25; poly(ctx, b, PC, hot, 2); poly(ctx, b, PF, GREEN, 1.6); ctx.restore();
+  poly(ctx, b, PCn, hot, 2.8); poly(ctx, b, PFn, GREEN, 2);
+  vline(ctx, b, ax.sx(HP.t), ink, [2, 3], 1);
+  dot(ctx, ax.sx(HP.t), ax.sy(Tcp), 5, hot, tok('--panel')); dot(ctx, ax.sx(HP.t), ax.sy(Rt), 4, mut);
+  const Xh = ax.sx(HSIM.tH), Yh = ax.sy(p.TR - HSIM.g);
+  if (HP.t >= HSIM.tH && HSIM.g > 0.3){ seg2(ctx, Xh, ax.sy(p.TR), Xh, Yh, acc, [], 2); txt(ctx, `g = ${f(HSIM.g, 3)} °C`, Xh - 6, (ax.sy(p.TR) + Yh)/2 + 4, acc, 'right', `600 11px ${MONO}`); }
+}
+
+/* ======================================================================
+   8. GENERAL METHOD
+   ====================================================================== */
+const GMV = {src:'sim', dt:1, z:10, Tref:121.1, text:'', target:6, found:null};
+function gmBuild(){
+  segBuild($('#gmSrc'), [['sim', '열침투 탭 결과'], ['table', '직접 입력 표']], GMV.src, v => { GMV.src = v;
+    if (v === 'table' && !$('#gmData').value.trim()){ const s = sampleSeries(HSIM, 2); $('#gmData').value = '# 시간 (min), 냉점 온도 (°C)\n' + s.ts.map((t, i) => `${t}, ${s.Ts[i].toFixed(1)}`).join('\n'); }
+    gmUpdate(); });
+  segBuild($('#gmDt'), [['0.5', 'Δt 0.5'], ['1', 'Δt 1 min'], ['2', 'Δt 2 min'], ['5', 'Δt 5']], GMV.dt, v => { GMV.dt = +v; gmUpdate(); });
+  $('#gmZ').append(inField('gm_z', 'z', '°C', GMV.z, v => { GMV.z = Math.max(1, v); gmUpdate(); }), inField('gm_Tr', 'T<sub>ref</sub>', '°C', GMV.Tref, v => { GMV.Tref = v; gmUpdate(); }));
+  $('#gmTgt').append(inField('gm_tgt', '목표 F₀', 'min', GMV.target, v => { GMV.target = Math.max(0.01, v); gmUpdate(); }));
+  $('#gmData').addEventListener('input', () => gmUpdate());
+  $('#gmFind').onclick = gmFind;
+  $('#gmApply').onclick = () => { if (!GMV.found) return; HP.hold = +GMV.found.hold.toFixed(1); setVal('h_hold', HP.hold); GMV.found = null; $('#gmApply').hidden = true; hUpdate(); location.hash = 'hp'; };
+}
+function gmData(){
+  if (GMV.src === 'sim' || !$('#gmData').value.trim()){ const s = sampleSeries(HSIM, GMV.dt); return {ts:s.ts, Ts:s.Ts, Rs:s.Rs, sim:true}; }
+  const rows = parseRows($('#gmData').value).sort((a, b) => a[0] - b[0]); return {ts:rows.map(r => r[0]), Ts:rows.map(r => r[1]), Rs:null, sim:false};
+}
+function gmProcF(hold){ const s = hpSim(hParams({hold}), {frames:false}); const F = Fint(s.t, s.Tc, GMV.z, GMV.Tref); return F[F.length - 1]; }
+function gmFind(){
+  const tgt = GMV.target; let lo = 0, hi = 30, Fh = gmProcF(hi);
+  while (Fh < tgt && hi < 1200){ lo = hi; hi *= 2; Fh = gmProcF(hi); }
+  if (Fh < tgt){ $('#gmFound').innerHTML = notesHTML([['bad', '1200 min 안에 목표 F₀에 도달하지 못합니다. 살균 온도를 높이거나 작은 용기를 쓰세요.']]); return; }
+  if (gmProcF(0) >= tgt){ GMV.found = {hold:0, F:gmProcF(0)}; }
+  else { for (let k = 0; k < 40; k++){ const m = (lo + hi)/2; if (gmProcF(m) >= tgt) hi = m; else lo = m; } GMV.found = {hold:hi, F:gmProcF(hi)}; }
+  $('#gmFound').innerHTML = notesHTML([['good', `유지(공정) 시간 P<sub>t</sub> = <b>${f(GMV.found.hold, 4)} min</b> (승온 ${t1(HP.cut)} min 포함 총 가열 ${f(GMV.found.hold + HP.cut, 4)} min) 에서 냉각을 포함한 F₀ = ${f(GMV.found.F, 4)} min.`],
+    ['', `지금 열침투 탭의 조건(${HP.can}, ${HP.mode === 'cond' ? '전도' : '대류'}, T<sub>R</sub> ${t1(HP.TR)} °C)으로 반복 계산(이분법)한 결과입니다. 실제로는 측정한 열침투 데이터를 시간 축으로 옮기며 같은 계산을 반복합니다.`]]);
+  $('#gmApply').hidden = false;
+}
+function gmUpdate(){
+  if (!HSIM) return;
+  const d = gmData(), F = Fint(d.ts, d.Ts, GMV.z, GMV.Tref), Ls = d.Ts.map(T => Lr(T, GMV.z, GMV.Tref)), Ft = F[F.length - 1];
+  $('#gmSrcCap').innerHTML = GMV.src === 'sim' ? `열침투 탭에서 계산한 냉점 온도를 Δt = ${GMV.dt} min 간격으로 읽은 값입니다. 조건을 바꾸려면 열침투 탭으로 가세요.` : '한 줄에 "시간, 온도". 실제 열침투 시험 데이터를 붙여 넣을 수 있습니다. 간격이 일정하지 않아도 됩니다.';
+  $('#gmData').hidden = GMV.src !== 'table'; segSet($('#gmDt'), GMV.dt); $('#gmDt').closest('.card').querySelector('.seg').hidden = GMV.src !== 'sim';
+  let iMax = 0; Ls.forEach((l, i) => { if (l > Ls[iMax]) iMax = i; });
+  const tH = HP.cut + HP.hold, Fh = d.sim ? interp(d.ts, F, tH) : NaN;
+  $('#gmTiles').innerHTML = tilesHTML([['공정 F₀ (일반법)', f(Ft, 4), 'min', 'key'],
+    d.sim ? ['가열 중 / 냉각 중', `${f(Fh, 3)} / ${f(Ft - Fh, 3)}`, 'min'] : ['데이터 점 수', String(d.ts.length), '개'],
+    ['최대 치사율', f(Ls[iMax], 3), `t = ${t1(d.ts[iMax])} min, ${t1(d.Ts[iMax])} °C`], ['목표 F₀ 대비', `${f(Ft/GMV.target*100, 3)} %`, Ft >= GMV.target ? '충분' : '부족']]);
+  const big = d.ts.length > 160;
+  let rows = ''; d.ts.forEach((t, i) => { if (big && i % Math.ceil(d.ts.length/160)) return;
+    const dF = i ? F[i] - F[i - 1] : 0;
+    rows += `<tr class="${i === iMax ? 'hl' : ''}"><td>${f(t, 4)}</td>${d.Rs ? `<td>${t1(d.Rs[i])}</td>` : ''}<td>${d.Ts[i].toFixed(2)}</td><td>${Ls[i] < 1e-3 ? Ls[i].toExponential(2) : Ls[i].toFixed(4)}</td><td>${i ? dF.toFixed(4) : '—'}</td><td>${F[i].toFixed(4)}</td></tr>`; });
+  $('#gmTable').innerHTML = `<table class="cmp"><tr><th>t (min)</th>${d.Rs ? '<th>레토르트 (°C)</th>' : ''}<th>냉점 T (°C)</th><th>L</th><th>ΔF = (L<sub>i−1</sub>+L<sub>i</sub>)Δt/2</th><th>누적 F₀</th></tr>${rows}</table>`;
+  const n = [];
+  if (big) n.push(['', '표에는 일부 행만 보입니다. 계산은 모든 행으로 했습니다.']);
+  const lowF = Fint(d.ts, d.Ts.map(T => T < 100 ? -1e9 : T), GMV.z, GMV.Tref); const pct = (1 - lowF[lowF.length - 1]/Ft)*100;
+  n.push(['', `100 °C 아래 구간의 기여는 전체 F₀의 ${f(pct, 2)} % 입니다. 치사율 계산은 높은 온도 구간이 거의 전부를 차지합니다.`]);
+  if (d.sim) n.push([Ft >= GMV.target ? 'good' : 'warn', Ft >= GMV.target ? `F₀ = ${f(Ft, 4)} ≥ 목표 ${f(GMV.target, 3)} min: 이 공정은 충분합니다. 냉각 중 기여 ${f((Ft - Fh)/Ft*100, 3)} %.` : `F₀ = ${f(Ft, 4)} < 목표 ${f(GMV.target, 3)} min: 가열 시간이 부족합니다. 왼쪽의 "가열 시간 찾기"를 눌러 보세요.`]);
+  $('#gmNotes').innerHTML = notesHTML(n);
+  GMV.cache = {d, F, Ls, Ft};
+  REDRAW.forEach(fn => fn());
+}
+function gmDraw(cv){
+  if (!GMV.cache) return;
+  const {d, F, Ls, Ft} = GMV.cache;
+  const {ctx, W, H} = fit(cv, 0.72, 440, 640);
+  const hot = tok('--hot'), acc = tok('--accent'), mut = tok('--muted');
+  const tE = d.ts[d.ts.length - 1], h1 = (H - 30)*0.5;
+  const b1 = {x:58, y:22, w:W - 58 - 60, h:h1 - 22 - 26}, b2 = {x:58, y:h1 + 22, w:W - 58 - 60, h:H - h1 - 22 - 50};
+  const Tlo = Math.min(...d.Ts, ...(d.Rs || [])), Thi = Math.max(...d.Ts, ...(d.Rs || []));
+  const a1 = axes(ctx, b1, {x0:0, x1:tE, y0:Math.floor((Tlo - 3)/10)*10, y1:Math.ceil((Thi + 3)/10)*10, ylab:'온도 (°C)', ylabOff:40});
+  if (d.Rs) poly(ctx, b1, d.ts.map((t, i) => [a1.sx(t), a1.sy(d.Rs[i])]), mut, 1.6, [6, 4]);
+  poly(ctx, b1, d.ts.map((t, i) => [a1.sx(t), a1.sy(d.Ts[i])]), hot, 2.4);
+  if (d.ts.length <= 120) d.ts.forEach((t, i) => dot(ctx, a1.sx(t), a1.sy(d.Ts[i]), 2.4, hot));
+  txt(ctx, '① 냉점 온도–시간 데이터', b1.x, 14, tok('--ink'), 'left', `600 12px ${FONT}`);
+  const Lm = Math.max(...Ls)*1.15 || 1;
+  const a2 = axes(ctx, b2, {x0:0, x1:tE, y0:0, y1:Lm, ylab:'치사율 L', xlab:'시간 (min)', ylabOff:40});
+  const syF = rightAxis(ctx, b2, 0, Math.max(Ft, GMV.target)*1.1, '누적 F₀ (min)', GREEN);
+  // 사다리꼴 막대
+  ctx.save(); ctx.beginPath(); ctx.rect(b2.x, b2.y, b2.w, b2.h); ctx.clip();
+  for (let i = 1; i < d.ts.length; i++){ const x0 = a2.sx(d.ts[i - 1]), x1 = a2.sx(d.ts[i]);
+    ctx.fillStyle = acc; ctx.globalAlpha = i % 2 ? .3 : .2; ctx.beginPath(); ctx.moveTo(x0, a2.sy(0)); ctx.lineTo(x0, a2.sy(Ls[i - 1])); ctx.lineTo(x1, a2.sy(Ls[i])); ctx.lineTo(x1, a2.sy(0)); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  poly(ctx, b2, d.ts.map((t, i) => [a2.sx(t), a2.sy(Ls[i])]), acc, 2);
+  poly(ctx, b2, d.ts.map((t, i) => [a2.sx(t), syF(F[i])]), GREEN, 2.2);
+  seg2(ctx, b2.x, syF(GMV.target), b2.x + b2.w, syF(GMV.target), GREEN, [3, 4], 1.2);
+  txt(ctx, `목표 F₀ ${f(GMV.target, 3)}`, b2.x + 6, syF(GMV.target) - 5, GREEN, 'left', `500 11px ${MONO}`);
+  txt(ctx, '② 치사율 L로 바꾸고 ③ 면적(사다리꼴)을 더한다', b2.x, h1 + 14, tok('--ink'), 'left', `600 12px ${FONT}`);
+  label(ctx, `F₀ = ${f(Ft, 4)} min`, b2.x + b2.w - 8, syF(Ft) + 6, GREEN, b2, 'right');
+}
+
+/* ======================================================================
+   9. FORMULA METHOD (Ball)
+   ====================================================================== */
+const FMV = {mode:'Pt', F0:6, z:10, Pt:80, a:0, b:0, auto:true};
+let FMS = null;   // 가열만 계속한 열침투 데이터
+function fmBuild(){
+  $('#fmFitIn').append(inField('fm_a', '맞춤 시작', 'min', FMV.a, v => { FMV.a = v; FMV.auto = false; fmUpdate(); }),
+    inField('fm_b', '맞춤 끝', 'min', FMV.b, v => { FMV.b = v; FMV.auto = false; fmUpdate(); }));
+  $('#fmAuto').onclick = () => { FMV.auto = true; fmUpdate(); };
+  segBuild($('#fmMode'), [['Pt', 'F₀ → 공정 시간'], ['F', '공정 시간 → F₀']], FMV.mode, v => { FMV.mode = v; fmShow(); fmUpdate(); });
+  $('#fmIn').append(inField('fm_F0', '목표 F₀', 'min', FMV.F0, v => { FMV.F0 = Math.max(0.01, v); fmUpdate(); }),
+    inField('fm_Pt', '공정 시간 P<sub>t</sub>', 'min', FMV.Pt, v => { FMV.Pt = Math.max(0, v); fmUpdate(); }),
+    inField('fm_z', 'z', '°C', FMV.z, v => { FMV.z = clamp(v, 4, 20); fmUpdate(); }));
+  fmShow();
+}
+function fmShow(){ showF('fm_F0', FMV.mode === 'Pt'); showF('fm_Pt', FMV.mode === 'F'); }
+function fmCalc(){
+  const p = hParams(), fe = fhEst(p), hold2 = Math.max(p.hold, 3.5*fe, 20);
+  const s = hpSim(hParams({hold:hold2, cool:0}), {frames:false});
+  const pts = []; for (let t = 0; t <= p.cut + hold2 + 1e-9; t += (p.cut + hold2) > 240 ? 2 : 1){ const T = interp(s.t, s.Tc, t); if (p.TR - T > 0.05) pts.push([t, T]); }
+  if (FMV.auto){ FMV.a = Math.round(p.cut + 0.35*fe); const e = pts.find(q => q[0] > FMV.a && p.TR - q[1] < 1.0); FMV.b = e ? e[0] : pts[pts.length - 1][0]; if (FMV.b - FMV.a < 3) FMV.a = Math.max(0, FMV.b - 6); setVal('fm_a', FMV.a); setVal('fm_b', FMV.b); }
+  const sel = pts.filter(q => q[0] >= FMV.a && q[0] <= FMV.b);
+  const reg = linreg(sel.map(q => q[0]), sel.map(q => Math.log10(p.TR - q[1])));
+  const out = {p, pts, sel, reg, fe, Ih:p.TR - p.Ti, t0:0.58*p.cut};
+  if (!reg || reg.m >= 0) return out;
+  out.fh = -1/reg.m; out.jI = 10**(reg.b + reg.m*out.t0); out.TA = p.TR - out.jI; out.jh = out.jI/out.Ih;
+  out.Fi = 10**((TREF - p.TR)/FMV.z);
+  if (FMV.mode === 'Pt'){ out.U = FMV.F0*out.Fi; out.r = out.fh/out.U; out.g = g_of_fhU(out.r, FMV.z); out.B = out.fh*(Math.log10(out.jh*out.Ih) - Math.log10(out.g)); out.Pt = out.B - 0.42*p.cut; out.F0 = FMV.F0; }
+  else { out.Pt = FMV.Pt; out.B = out.Pt + 0.42*p.cut; out.g = out.jh*out.Ih/10**(out.B/out.fh); out.r = fhU_of_g(out.g, FMV.z); out.U = out.fh/out.r; out.F0 = out.U/out.Fi; }
+  if (isFinite(out.Pt) && out.Pt >= 0){ const v = hpSim(hParams({hold:out.Pt}), {frames:false}); const F = Fint(v.t, v.Tc, FMV.z); out.Fgen = F[F.length - 1]; }
+  return out;
+}
+function fmUpdate(){
+  if (!HSIM) return;
+  const r = fmCalc(); FMV.cache = r;
+  $('#fmSrc').innerHTML = `열침투 탭의 조건(${HP.can}, ${HP.mode === 'cond' ? '전도' : '대류'}, T<sub>I</sub> ${t1(HP.Ti)} °C, T<sub>R</sub> ${t1(HP.TR)} °C, CUT ${t1(HP.cut)} min)에서 냉각 없이 계속 가열하며 ${r.pts.length > 150 ? 2 : 1}분마다 읽은 냉점 온도입니다. 맞춤 구간은 초기 곡선 부분을 지난 직선 부분으로 잡습니다.`;
+  if (!r.fh){ $('#fmTiles').innerHTML = ''; $('#fmWork').innerHTML = '<li>맞춤 구간에 점이 부족합니다. 구간을 넓히세요.</li>'; REDRAW.forEach(fn => fn()); return; }
+  const th = cylTheory(r.p);
+  $('#fmTiles').innerHTML = tilesHTML([['f<sub>h</sub>', f(r.fh, 4), r.p.mode === 'cond' ? `min (이론 ${f(th.fh, 4)})` : `min (입력 ${f(r.p.fh, 3)})`], ['j<sub>h</sub>', f(r.jh, 4), `T<sub>A</sub> = ${t1(r.TA)} °C`],
+    ['g', f(r.g, 4), `°C · f<sub>h</sub>/U = ${f(r.r, 4)}`], FMV.mode === 'Pt' ? ['공정 시간 P<sub>t</sub>', f(r.Pt, 4), `min (B = ${f(r.B, 4)})`, 'key'] : ['F₀ (공식법)', f(r.F0, 4), 'min', 'key']]);
+  const lj = Math.log10(r.jh*r.Ih);
+  $('#fmWork').innerHTML = `
+    <li><b>① 직선 맞춤 (${r.sel.length}개 점, ${f(FMV.a, 3)} ~ ${f(FMV.b, 3)} min)</b><span class="formula">log(T<sub>R</sub> − T) = ${f(r.reg.b, 4)} − ${f(-r.reg.m, 4)} t &nbsp;→&nbsp; f<sub>h</sub> = 1/${f(-r.reg.m, 4)} = ${f(r.fh, 4)} min &nbsp; (R² = ${r.reg.r2.toFixed(4)})</span></li>
+    <li><b>② 보정 0점과 j<sub>h</sub></b><span class="formula">t<sub>0</sub> = 0.58 × ${t1(r.p.cut)} = ${f(r.t0, 3)} min, &nbsp; T<sub>R</sub> − T<sub>A</sub> = 10<sup>${f(r.reg.b, 4)} − ${f(-r.reg.m, 4)}×${f(r.t0, 3)}</sup> = ${f(r.jI, 4)} °C</span>
+      <span class="formula">j<sub>h</sub> = ${fr('T<sub>R</sub> − T<sub>A</sub>', 'T<sub>R</sub> − T<sub>I</sub>')} = ${fr(f(r.jI, 4), `${t1(r.p.TR)} − ${t1(r.p.Ti)}`)} = ${f(r.jh, 4)}</span></li>` + (FMV.mode === 'Pt' ? `
+    <li><b>③ 레토르트 온도에서 필요한 시간 U</b><span class="formula">U = F₀ × 10<sup>(121.1 − T<sub>R</sub>)/z</sup> = ${f(r.F0, 4)} × 10<sup>(121.1 − ${t1(r.p.TR)})/${f(FMV.z, 3)}</sup> = ${f(r.U, 4)} min</span></li>
+    <li><b>④ f<sub>h</sub>/U → g (그림 2에서 읽기)</b><span class="formula">f<sub>h</sub>/U = ${fr(f(r.fh, 4), f(r.U, 4))} = ${f(r.r, 4)} &nbsp;→&nbsp; g = ${f(r.g, 4)} °C (log g = ${f(Math.log10(r.g), 4)})</span></li>
+    <li><b>⑤ Ball 공식</b><span class="formula">B = f<sub>h</sub>(log j<sub>h</sub>I<sub>h</sub> − log g) = ${f(r.fh, 4)} × (log(${f(r.jh, 4)} × ${f(r.Ih, 4)}) − log ${f(r.g, 4)}) = ${f(r.fh, 4)} × (${lj.toFixed(4)} − ${Math.log10(r.g).toFixed(4)}) = ${f(r.B, 4)} min</span></li>
+    <li><b>⑥ 운전자 공정 시간</b><span class="formula">P<sub>t</sub> = B − 0.42·CUT = ${f(r.B, 4)} − 0.42 × ${t1(r.p.cut)} = ${f(r.Pt, 4)} min</span>레토르트가 T<sub>R</sub>에 도달한 때부터 증기를 끌 때까지의 시간입니다.</li>` : `
+    <li><b>③ 공정 시간에서 B</b><span class="formula">B = P<sub>t</sub> + 0.42·CUT = ${f(r.Pt, 4)} + 0.42 × ${t1(r.p.cut)} = ${f(r.B, 4)} min</span></li>
+    <li><b>④ g 계산</b><span class="formula">log g = log(j<sub>h</sub>I<sub>h</sub>) − B/f<sub>h</sub> = ${lj.toFixed(4)} − ${fr(f(r.B, 4), f(r.fh, 4))} = ${Math.log10(r.g).toFixed(4)} &nbsp;→&nbsp; g = ${f(r.g, 4)} °C</span></li>
+    <li><b>⑤ g → f<sub>h</sub>/U (그림 2에서 읽기)</b><span class="formula">f<sub>h</sub>/U = ${f(r.r, 4)} &nbsp;→&nbsp; U = ${fr(f(r.fh, 4), f(r.r, 4))} = ${f(r.U, 4)} min</span></li>
+    <li><b>⑥ F₀로 환산</b><span class="formula">F₀ = U × 10<sup>(T<sub>R</sub> − 121.1)/z</sup> = ${f(r.U, 4)} × 10<sup>(${t1(r.p.TR)} − 121.1)/${f(FMV.z, 3)}</sup> = ${f(r.F0, 4)} min</span></li>`);
+  const n = [];
+  if (isFinite(r.Fgen)) n.push(['good', `검증: 같은 조건에서 P<sub>t</sub> = ${f(r.Pt, 4)} min 으로 계산한 냉점 온도를 일반법으로 적분하면 F₀ = ${f(r.Fgen, 4)} min (공식법 ${f(r.F0, 4)} min, 차이 ${f((r.Fgen/r.F0 - 1)*100, 2)} %).`]);
+  else n.push(['bad', '계산된 공정 시간이 0보다 작습니다. 승온 중에 이미 목표 F₀를 넘습니다.']);
+  if (isFinite(r.Fgen) && r.Fgen/r.F0 - 1 > 0.05) n.push(['warn', `공식법이 일반법보다 F₀를 작게(공정 시간을 길게) 잡았습니다. Ball 공식은 냉각 지연을 j<sub>c</sub> = 1.41로 가정하는데, 전도 가열 캔의 중심은 실제로 냉각이 더 늦어(j<sub>c</sub> ≈ 2) 냉각 중 살균 효과가 더 크기 때문입니다. 그래서 전도 가열 제품에서 Ball 공식은 안전 쪽(보수적)으로 계산됩니다.`]);
+  if (isFinite(r.Fgen) && r.Fgen/r.F0 - 1 < -0.03) n.push(['warn', `일반법 F₀가 공식법보다 작습니다. 이 대류 모델은 냉각 지연이 거의 없어(j<sub>c</sub> ≈ 1) Ball의 가정(j<sub>c</sub> = 1.41)보다 냉각 중 살균 효과가 작기 때문입니다. 실제 설계에서는 냉각 곡선의 j<sub>c</sub>도 측정해 확인하거나 여유를 둡니다.`]);
+  if (r.p.mode === 'cond') n.push(['', `전도 가열 캔의 이론값: f<sub>h</sub> = ${f(th.fh, 4)} min, j ≈ 2.04 (계단 가열). 승온시간이 있으면 보정 0점 처리 때문에 측정 j<sub>h</sub>가 이론값과 다를 수 있습니다.`]);
+  if (r.reg.r2 < 0.999) n.push(['warn', `직선 맞춤 R² = ${r.reg.r2.toFixed(4)}. 초기 곡선 부분이 맞춤 구간에 들어갔을 수 있습니다. 시작 시간을 늦춰 보세요.`]);
+  n.push(['', `f<sub>h</sub>/U – g 관계는 Ball의 가정(냉각 j<sub>c</sub> = 1.41, f<sub>c</sub> = f<sub>h</sub>, m + g = 100 °C)으로 이 프로그램이 수치 적분해 만든 곡선입니다. 교재의 표와 소수 셋째 자리 정도 차이가 날 수 있습니다.`]);
+  $('#fmNotes').innerHTML = notesHTML(n);
+  $('#fmCap2').innerHTML = `z = ${f(FMV.z, 3)} °C, m + g = 100 °C 곡선. ${FMV.mode === 'Pt' ? `가로축 f<sub>h</sub>/U = ${f(r.r, 4)} 에서 세로로 올라가 g = ${f(r.g, 4)} °C를 읽습니다.` : `세로축 g = ${f(r.g, 4)} °C 에서 가로로 가 f<sub>h</sub>/U = ${f(r.r, 4)} 를 읽습니다.`}`;
+  REDRAW.forEach(fn => fn());
+}
+function fmDraw1(cv){
+  const r = FMV.cache; if (!r) return;
+  const {ctx, W, H} = fit(cv, 0.56, 320, 500);
+  const hot = tok('--hot'), acc = tok('--accent'), ink = tok('--ink'), mut = tok('--muted'), p = r.p;
+  const b = {x:66, y:22, w:W - 66 - 66, h:H - 22 - 50};
+  const tE = r.pts[r.pts.length - 1][0], yMax = Math.log10(Math.max(r.Ih, p.TR - p.Tr0, r.jI || 0)*1.3), yMin = -0.6;
+  const ax = axes(ctx, b, {x0:0, x1:tE, y0:yMin, y1:Math.ceil(yMax*2)/2, ylog:true, ylab:'T_R − T (°C)', xlab:'증기를 넣은 뒤 시간 (min)'});
+  // 오른쪽: 실제 온도 눈금
+  ctx.save(); ctx.font = `500 11px ${MONO}`; ctx.fillStyle = hot; ctx.textAlign = 'left';
+  for (let k = Math.ceil(yMin); k <= yMax; k++){ ctx.fillText(t1(p.TR - 10**k), b.x + b.w + 6, ax.sy(k) + 4); }
+  ctx.translate(b.x + b.w + 50, b.y + b.h/2); ctx.rotate(Math.PI/2); ctx.textAlign = 'center'; ctx.font = `600 12px ${FONT}`; ctx.fillText('냉점 온도 T (°C)', 0, 0); ctx.restore();
+  ctx.save(); ctx.fillStyle = GREEN; ctx.globalAlpha = .12; ctx.fillRect(ax.sx(FMV.a), b.y, ax.sx(FMV.b) - ax.sx(FMV.a), b.h); ctx.restore();
+  vline(ctx, b, ax.sx(p.cut), mut, [2, 3], 1); txt(ctx, 'CUT 끝', ax.sx(p.cut) + 4, b.y + b.h - 8, mut, 'left', `500 10px ${FONT}`);
+  r.pts.forEach(q => dot(ctx, ax.sx(q[0]), ax.sy(Math.log10(p.TR - q[1])), r.sel.includes(q) ? 3.4 : 2.6, hot));
+  if (!r.fh) return;
+  const yl = t => r.reg.b + r.reg.m*t;
+  poly(ctx, b, [[ax.sx(0), ax.sy(yl(0))], [ax.sx(tE), ax.sy(yl(tE))]], acc, 2.2);
+  const X0 = ax.sx(r.t0); vline(ctx, b, X0, ink, [6, 4], 1.4);
+  txt(ctx, `보정 0점 ${f(r.t0, 3)} min`, X0 + 4, b.y + 14, ink, 'left', `500 11px ${FONT}`);
+  const YI = ax.sy(Math.log10(r.Ih)), YA = ax.sy(Math.log10(r.jI));
+  seg2(ctx, b.x, YI, X0, YI, mut, [3, 3], 1.2); dot(ctx, X0, YI, 4, mut);
+  dot(ctx, X0, YA, 5.5, acc, tok('--panel'));
+  label(ctx, `j_h·I_h = ${f(r.jI, 4)} → j_h = ${f(r.jh, 3)}`, X0 + 10, YA - 26, acc, b);
+  txt(ctx, `I_h = ${f(r.Ih, 3)}`, b.x + 6, YI - 5, mut, 'left', `500 11px ${MONO}`);
+  // f_h 삼각형
+  let yt = Math.floor(yl(FMV.a)); let ta = (yt - r.reg.b)/r.reg.m; if (ta < FMV.a){ yt--; ta = (yt - r.reg.b)/r.reg.m; }
+  if (ta + r.fh <= tE && yt - 1 >= yMin){ const Xa = ax.sx(ta), Xb = ax.sx(ta + r.fh), Ya = ax.sy(yt), Yb = ax.sy(yt - 1);
+    seg2(ctx, Xa, Ya, Xb, Ya, acc, [], 2); seg2(ctx, Xb, Ya, Xb, Yb, acc, [], 2); label(ctx, `f_h = ${f(r.fh, 3)} min`, (Xa + Xb)/2, Ya - 24, acc, b, 'center'); txt(ctx, '1 log', Xb + 5, (Ya + Yb)/2 + 4, acc, 'left', `600 11px ${MONO}`); }
+}
+function fmDraw2(cv, anim, prog=1){
+  const r = FMV.cache; if (!r || !r.fh) return;
+  const {ctx, W, H} = fit(cv, 0.5, 300, 460);
+  const acc = tok('--accent'), hot = tok('--hot'), mut = tok('--muted');
+  const b = {x:62, y:20, w:W - 62 - 20, h:H - 20 - 50};
+  const ax = axes(ctx, b, {x0:-0.7, x1:3, y0:-2, y1:2, xlog:true, ylog:true, xlab:'f_h / U', ylab:'g (°C)'});
+  const curve = z => { const t = ballTable(z); return t.lf.map((x, i) => [ax.sx(x), ax.sy(t.lg[i])]); };
+  [8, 12].forEach(z => { if (Math.abs(z - FMV.z) > 0.5) poly(ctx, b, curve(z), mut, 1.2, [5, 4]); });
+  poly(ctx, b, curve(FMV.z), acc, 2.6);
+  [8, 12].forEach(z => { if (Math.abs(z - FMV.z) > 0.5){ const t = ballTable(z), i = t.lf.findIndex(x => x > 2.6); if (i > 0) txt(ctx, `z=${z}`, ax.sx(t.lf[i]) + 4, ax.sy(t.lg[i]) + (z === 8 ? -4 : 12), mut, 'left', `500 10px ${MONO}`); } });
+  if (!isFinite(r.g) || !isFinite(r.r)) return;
+  const X = ax.sx(Math.log10(r.r)), Y = ax.sy(Math.log10(r.g)), base = b.y + b.h;
+  const p1 = clamp(prog*2, 0, 1), p2 = clamp(prog*2 - 1, 0, 1);
+  ctx.save(); ctx.strokeStyle = hot; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath();
+  if (FMV.mode === 'Pt'){ ctx.moveTo(X, base); ctx.lineTo(X, base + (Y - base)*p1); if (p2 > 0){ ctx.moveTo(X, Y); ctx.lineTo(X + (b.x - X)*p2, Y); } }
+  else { ctx.moveTo(b.x, Y); ctx.lineTo(b.x + (X - b.x)*p1, Y); if (p2 > 0){ ctx.moveTo(X, Y); ctx.lineTo(X, Y + (base - Y)*p2); } }
+  ctx.stroke(); ctx.restore();
+  if (prog >= 1){ dot(ctx, X, Y, 5, hot); label(ctx, `f_h/U = ${f(r.r, 3)}, g = ${f(r.g, 3)} °C`, X + 10, Y + 6, hot, b); }
+}
+</script>
+<script>
+/* ======================================================================
+   PROBLEM GENERATORS (연습 문제와 챌린지 공용)
+   ====================================================================== */
+const p3 = x => Number(x.toPrecision(3));
+function genKill(){
+  const o = rnd(ORGS.slice(0, 4)), T = rnd([110, 112, 115, 118]), D = p3(DT_at(o.D, o.Tr, o.z, T));
+  const m = rnd([1, 2, 5]), e = rnd([4, 5, 6]), N0 = m*10**e, t = p3(D*rnd([2.5, 3, 4, 5.5])), lN = Math.log10(N0) - t/D;
+  return {tag:'1차 사멸', title:`${o.name}의 ${T} °C 가열`, text:`${T} °C에서 D = ${D} min 인 포자 현탁액 (N₀ = ${m}×10${supN(e)} CFU/mL)을 ${t} min 가열했습니다.`,
+    givens:[`D${T} = ${D} min`, `N₀ = ${m}×10${supN(e)} CFU/mL`, `t = ${t} min`],
+    stages:[{type:'num', ask:'속도 상수 k (1/min)', ans:LN10/D, tol:0.02, unit:'min⁻¹', show:f(LN10/D, 4), hint:'k = 2.303/D'},
+      {type:'num', ask:'가열 후 log N', ans:lN, abs:0.03, show:lN.toFixed(3), hint:'log N = log N₀ − t/D'},
+      {type:'num', ask:'사멸한 비율 (%)', ans:(1 - 10**(-t/D))*100, abs:0.01, unit:'%', show:((1 - 10**(-t/D))*100).toFixed(3), hint:'생존 비율 = 10^(−t/D)'}],
+    solution:`<p>k = 2.303/${D} = ${f(LN10/D, 4)} min⁻¹. log N = ${Math.log10(N0).toFixed(3)} − ${t}/${D} = ${lN.toFixed(3)} → N = ${sci(10**lN, 3)} CFU/mL. 생존 비율 10^(−${f(t/D, 3)}) → 사멸 ${((1 - 10**(-t/D))*100).toFixed(3)} %.</p>`};
+}
+function genD2(){
+  const D = p3(rnd([0.8, 1.5, 2.4, 3.2, 4.5, 6])*rnd([1, 1, 1.3])), l1 = rnd([6.2, 6.8, 7.3, 5.9]), t1v = rnd([2, 3, 4]), t2v = t1v + rnd([5, 6, 8, 10]);
+  const l2 = l1 - (t2v - t1v)/D, N1 = p3(10**l1), N2 = p3(10**l2), Dans = (t2v - t1v)/(Math.log10(N1) - Math.log10(N2)), T = rnd([105, 110, 112, 115]);
+  const nlog = rnd([5, 6, 8]);
+  return {tag:'D값 · 두 점', title:'생존 곡선의 두 점에서 D값', text:`${T} °C로 가열하며 생존 수를 세었습니다. ${t1v} min에서 ${sci(N1, 3)}, ${t2v} min에서 ${sci(N2, 3)} CFU/mL 였습니다.`,
+    givens:[`(t₁, N₁) = (${t1v} min, ${sci(N1, 3)})`, `(t₂, N₂) = (${t2v} min, ${sci(N2, 3)})`],
+    stages:[{type:'num', ask:`D${T} (min)`, ans:Dans, tol:0.02, unit:'min', show:f(Dans, 4), hint:'D = (t₂ − t₁)/(log N₁ − log N₂)'},
+      {type:'num', ask:`이 온도에서 ${nlog} log 감소에 필요한 시간 (min)`, ans:nlog*Dans, tol:0.02, unit:'min', show:f(nlog*Dans, 4), hint:`t = n × D`}],
+    solution:`<p>log N₁ = ${Math.log10(N1).toFixed(3)}, log N₂ = ${Math.log10(N2).toFixed(3)} → D = ${t2v - t1v}/${(Math.log10(N1) - Math.log10(N2)).toFixed(3)} = ${f(Dans, 4)} min. ${nlog}D = ${f(nlog*Dans, 4)} min.</p>`};
+}
+function genD3(){
+  const pct = rnd([90, 99, 99.9, 99.99]), t = rnd([3, 4.5, 6, 8, 12]), n = -Math.log10(1 - pct/100), D = t/n, k = LN10/D, t2 = rnd([2, 3])*D*rnd([1.5, 2]);
+  return {tag:'D값 · 사멸 비율', title:`${pct} % 사멸에 ${t} min`, text:`어떤 온도에서 영양세포를 ${t} min 가열하자 ${pct} %가 죽었습니다.`,
+    givens:[`사멸 ${pct} % → 생존 비율 ${f(1 - pct/100, 3)}`],
+    stages:[{type:'num', ask:'몇 log가 줄었나 (n)', ans:n, abs:0.01, show:f(n, 3), hint:'n = −log(생존 비율)'},
+      {type:'num', ask:'D값 (min)', ans:D, tol:0.02, unit:'min', show:f(D, 4)},
+      {type:'num', ask:'속도 상수 k (1/min)', ans:k, tol:0.02, unit:'min⁻¹', show:f(k, 4)}],
+    solution:`<p>생존 비율 ${f(1 - pct/100, 3)} → n = ${f(n, 3)} log. D = ${t}/${f(n, 3)} = ${f(D, 4)} min, k = 2.303/D = ${f(k, 4)} min⁻¹.</p>`};
+}
+function genZ(){
+  const z = rnd([8, 9, 10, 11, 12]), D121 = rnd([0.2, 0.5, 1.0, 2.5, 4.0]), T1 = rnd([110, 112, 113, 115]), T2 = T1 + rnd([8, 10, 12, 14]);
+  const D1 = p3(DT_at(D121, TREF, z, T1)), D2 = p3(DT_at(D121, TREF, z, T2)), zA = (T2 - T1)/(Math.log10(D1) - Math.log10(D2)), T3 = rnd([105, 108, 125, 130]);
+  const D3 = D1*10**((T1 - T3)/zA);
+  return {tag:'z값', title:'두 온도의 D값에서 z값', text:`같은 포자를 ${T1} °C와 ${T2} °C에서 가열해 D값을 얻었습니다.`,
+    givens:[`D${T1} = ${D1} min`, `D${T2} = ${D2} min`],
+    stages:[{type:'num', ask:'z (°C)', ans:zA, tol:0.02, unit:'°C', show:f(zA, 4), hint:'z = (T₂ − T₁)/(log D₁ − log D₂)'},
+      {type:'num', ask:`${T3} °C에서의 D (min)`, ans:D3, tol:0.03, unit:'min', show:f(D3, 4), hint:`D_T = D${T1} × 10^((${T1} − T)/z)`}],
+    solution:`<p>z = ${T2 - T1}/(${Math.log10(D1).toFixed(4)} − ${Math.log10(D2).toFixed(4)}) = ${f(zA, 4)} °C. D${T3} = ${D1} × 10^((${T1} − ${T3})/${f(zA, 4)}) = ${f(D3, 4)} min.</p>`};
+}
+function genF0(){
+  const o = rnd(ORGS.slice(0, 3)), D121 = o.D, perg = rnd([1, 5, 10, 50, 100]), mass = rnd([200, 300, 400, 450]), N0 = perg*mass, x = o.k === 'cbot' ? rnd([9, 10, 12]) : rnd([4, 5, 6]);
+  const n = Math.log10(N0) + x, F0 = n*D121, T = rnd([110, 113, 115, 118, 125]), FT = F0*10**((TREF - T)/10);
+  return {tag:'F₀ · 감소지수', title:`${o.name} 기준 살균값`, text:`제품 1 g에 ${o.name}가 ${perg}개 있고 한 캔에 ${mass} g 들어 있습니다. 허용 부패 확률은 캔 10${supN(x)}개 중 1개입니다.`,
+    givens:[`D₁₂₁.₁ = ${D121} min, z = 10 °C`, `N₀ = ${perg} × ${mass} = ${N0} 개/캔`, `살균 후 N = 10^(−${x}) 개/캔`],
+    stages:[{type:'num', ask:'감소지수 n', ans:n, abs:0.02, show:f(n, 4), hint:'n = log N₀ − log N'},
+      {type:'num', ask:'F₀ (min)', ans:F0, tol:0.02, unit:'min', show:f(F0, 4), hint:'F₀ = n × D₁₂₁.₁'},
+      {type:'num', ask:`${T} °C에서 같은 살균 효과를 내는 시간 (min)`, ans:FT, tol:0.02, unit:'min', show:f(FT, 4), hint:'F_T = F₀ × 10^((121.1 − T)/z)'}],
+    solution:`<p>n = log ${N0} + ${x} = ${f(Math.log10(N0), 4)} + ${x} = ${f(n, 4)}. F₀ = ${f(n, 4)} × ${D121} = ${f(F0, 4)} min. F${T} = ${f(F0, 4)} × 10^(${f((TREF - T)/10, 3)}) = ${f(FT, 4)} min.</p>`};
+}
+function genEa(){
+  if (Math.random() < 0.5){
+    const Ea = rnd([90, 120, 250, 300, 350]), T1 = rnd([110, 115, 120]), T2 = T1 + 10, z = zFromEa(Ea, T1, T2);
+    return {tag:'Eₐ → z', title:`E_a = ${Ea} kJ/mol 의 z값`, text:`${T1} ~ ${T2} °C 구간에서 활성화에너지 ${Ea} kJ/mol 인 반응의 z값을 구하세요.`,
+      givens:['R = 8.314 J/mol·K', `T₁ = ${T1} °C = ${K(T1).toFixed(2)} K, T₂ = ${K(T2).toFixed(2)} K`],
+      stages:[{type:'num', ask:'z (°C)', ans:z, tol:0.02, unit:'°C', show:f(z, 4), hint:'z = 2.303 R T₁ T₂ / E_a (E_a를 J/mol로)'},
+        {type:'num', ask:'Q₁₀ = 10^(10/z)', ans:10**(10/z), tol:0.03, show:f(10**(10/z), 4)}],
+      solution:`<p>z = 2.303 × 8.314 × ${K(T1).toFixed(2)} × ${K(T2).toFixed(2)} / ${Ea*1000} = ${f(z, 4)} °C, Q₁₀ = ${f(10**(10/z), 4)}</p>`};
+  }
+  const z = rnd([5, 8, 10, 25, 35]), Tr = z < 9 ? rnd([65, 70]) : 121.1, Ea = eaFromZ(z, Tr, Tr);
+  return {tag:'z → Eₐ', title:`z = ${z} °C 의 활성화에너지`, text:`기준 온도 ${Tr} °C 부근에서 z = ${z} °C 인 사멸(또는 품질 변화) 반응의 활성화에너지를 구하세요.`,
+    givens:['R = 8.314 J/mol·K', `T_ref = ${Tr} °C = ${K(Tr).toFixed(2)} K`],
+    stages:[{type:'num', ask:'E_a (kJ/mol)', ans:Ea, tol:0.02, unit:'kJ/mol', show:f(Ea, 4), hint:'E_a = 2.303 R T² / z'}],
+    solution:`<p>E_a = 2.303 × 8.314 × ${K(Tr).toFixed(2)}² / ${z} = ${f(Ea*1000, 4)} J/mol = ${f(Ea, 4)} kJ/mol</p>`};
+}
+function genL(){
+  const z = rnd([10, 10, 8, 12]), T = rnd([110, 113, 115, 117, 118.5, 125]), L = Lr(T, z), t = rnd([10, 15, 20, 30]), F0t = rnd([3, 5, 6, 8]);
+  return {tag:'치사율', title:`${T} °C의 치사율`, text:`z = ${z} °C 인 포자를 기준으로 계산합니다. 제품 온도가 ${T} °C로 일정하게 유지된다고 가정합니다.`,
+    givens:[`L = 10^((T − 121.1)/z)`],
+    stages:[{type:'num', ask:`${T} °C의 치사율 L`, ans:L, tol:0.02, show:f(L, 4), hint:`10^((${T} − 121.1)/${z})`},
+      {type:'num', ask:`${t} min 유지했을 때의 F (min)`, ans:L*t, tol:0.02, unit:'min', show:f(L*t, 4), hint:'F = L × t'},
+      {type:'num', ask:`F₀ = ${F0t} min 을 얻는 데 필요한 유지 시간 (min)`, ans:F0t/L, tol:0.02, unit:'min', show:f(F0t/L, 4), hint:'t = F₀ / L'}],
+    solution:`<p>L = 10^(${((T - TREF)/z).toFixed(3)}) = ${f(L, 4)}. ${t} min → F = ${f(L*t, 4)} min. F₀ ${F0t} min → t = ${F0t}/${f(L, 4)} = ${f(F0t/L, 4)} min.</p>`};
+}
+function genGM(){
+  const dt = rnd([2, 3, 5]), npt = ri(6, 8), Tpk = rnd([116, 118, 119, 120, 121]), pk = ri(2, npt - 3);
+  const Ts = []; for (let i = 0; i < npt; i++){ const d = i <= pk ? (pk - i)*rnd([3, 4, 5]) : (i - pk)*rnd([4, 6, 8]); Ts.push(Math.round((Tpk - d - (i === pk ? 0 : rnd([0, 0.5, 1])))*10)/10); }
+  Ts[pk] = Tpk; const ts = Ts.map((_, i) => i*dt), Ls = Ts.map(T => Lr(T)), F = Fint(ts, Ts), Ft = F[F.length - 1];
+  const table = `<table class="cmp"><tr><th>t (min)</th>${ts.map(t => `<td>${t}</td>`).join('')}</tr><tr><th>T (°C)</th>${Ts.map(T => `<td>${T}</td>`).join('')}</tr></table>`;
+  return {tag:'일반법', title:'냉점 온도 기록으로 F₀', text:`열침투 시험에서 냉점 온도를 ${dt} min 간격으로 기록했습니다 (z = 10 °C, T_ref = 121.1 °C). 사다리꼴 공식으로 F₀를 구하세요.`, table,
+    givens:['L = 10^((T − 121.1)/10)', `F₀ = Δt [½L₀ + L₁ + … + ½L_n]`],
+    stages:[{type:'num', ask:`가장 높은 온도 ${Tpk} °C의 치사율`, ans:Lr(Tpk), tol:0.02, show:f(Lr(Tpk), 4)},
+      {type:'num', ask:'ΣL (모든 점의 단순 합)', ans:Ls.reduce((a, c) => a + c, 0), tol:0.02, show:f(Ls.reduce((a, c) => a + c, 0), 4)},
+      {type:'num', ask:'F₀ (min)', ans:Ft, tol:0.03, unit:'min', show:f(Ft, 4), hint:'Δt × (ΣL − (L₀ + L_n)/2)'}],
+    solution:`<p>L = ${Ls.map(l => f(l, 3)).join(', ')}. F₀ = ${dt} × (${f(Ls.reduce((a, c) => a + c, 0), 4)} − (${f(Ls[0], 3)} + ${f(Ls[npt - 1], 3)})/2) = ${f(Ft, 4)} min</p>`};
+}
+function genFh(){
+  const TR = rnd([116, 118, 121, 121.1, 124]), fh = rnd([12, 18, 25, 32, 45, 60]), TI = rnd([40, 50, 60, 70]), jh = rnd([1.2, 1.4, 1.6, 1.8, 2.0]), cut = rnd([5, 8, 10]);
+  const t0 = 0.58*cut, Ih = TR - TI, ta = Math.round(t0 + fh*0.8), tb = ta + Math.round(fh*rnd([0.6, 0.8, 1.0]));
+  const Tat = t => TR - jh*Ih*10**(-(t - t0)/fh), Ta = Math.round(Tat(ta)*10)/10, Tb = Math.round(Tat(tb)*10)/10;
+  const fhA = (tb - ta)/(Math.log10(TR - Ta) - Math.log10(TR - Tb)), jIA = (TR - Ta)*10**((ta - t0)/fhA), jhA = jIA/Ih;
+  return {tag:'공식법 · 파라미터', title:'열침투 곡선의 직선 부분에서 f_h와 j_h', text:`T_R = ${TR} °C 레토르트에서 초기 온도 ${TI} °C 인 캔을 가열했습니다 (CUT = ${cut} min). 직선 부분의 두 측정값은 다음과 같습니다. 시간은 증기를 넣은 때부터 잽니다.`,
+    givens:[`t = ${ta} min: T = ${Ta} °C`, `t = ${tb} min: T = ${Tb} °C`, `보정 0점 t₀ = 0.58 × CUT`],
+    stages:[{type:'num', ask:'f_h (min)', ans:fhA, tol:0.02, unit:'min', show:f(fhA, 4), hint:'f_h = (t₂ − t₁)/(log(T_R − T₁) − log(T_R − T₂))'},
+      {type:'num', ask:'보정 0점에서의 T_R − T_A (°C)', ans:jIA, tol:0.03, unit:'°C', show:f(jIA, 4), hint:'log(T_R − T_A) = log(T_R − T₁) + (t₁ − t₀)/f_h'},
+      {type:'num', ask:'j_h', ans:jhA, tol:0.03, show:f(jhA, 4), hint:'j_h = (T_R − T_A)/(T_R − T_I)'}],
+    solution:`<p>f_h = ${tb - ta}/(${Math.log10(TR - Ta).toFixed(4)} − ${Math.log10(TR - Tb).toFixed(4)}) = ${f(fhA, 4)} min. t₀ = ${f(t0, 3)} min → T_R − T_A = ${f(TR - Ta, 4)} × 10^(${f((ta - t0)/fhA, 4)}) = ${f(jIA, 4)} °C → j_h = ${f(jIA, 4)}/${f(Ih, 4)} = ${f(jhA, 4)}</p>`};
+}
+function genFM(){
+  for (let k = 0; k < 30; k++){
+    const TR = rnd([118, 121.1, 124]), fh = rnd([10, 20, 35, 50, 70]), jh = rnd([1.4, 1.6, 2.0]), TI = rnd([50, 60, 70]), cut = rnd([5, 8, 10]), F0 = rnd([3, 5, 6, 8]);
+    const U = F0*10**((TREF - TR)/10), r = fh/U, g = g_of_fhU(r, 10); if (!isFinite(g)) continue;
+    const gs = Number(g.toPrecision(3)), B = fh*(Math.log10(jh*(TR - TI)) - Math.log10(gs)), Pt = B - 0.42*cut; if (Pt < 3) continue;
+    return {tag:'공식법 · Ball', title:'F₀를 만족하는 공정 시간', text:`f_h = ${fh} min, j_h = ${jh}, 초기 온도 ${TI} °C 인 제품을 T_R = ${TR} °C 레토르트(CUT = ${cut} min)에서 F₀ = ${F0} min (z = 10 °C)으로 살균합니다.`,
+      givens:[`U = F₀ × 10^((121.1 − T_R)/z)`, `f_h/U – g 표: f_h/U = ${f(r, 3)} 일 때 g = ${gs} °C`, 'B = f_h log(j_h I_h / g), P_t = B − 0.42 CUT'],
+      stages:[{type:'num', ask:'U (min)', ans:U, tol:0.02, unit:'min', show:f(U, 4)},
+        {type:'num', ask:'f_h/U', ans:r, tol:0.02, show:f(r, 4)},
+        {type:'num', ask:'B (min)', ans:B, tol:0.02, unit:'min', show:f(B, 4), hint:`I_h = ${TR} − ${TI}, g = ${gs}`},
+        {type:'num', ask:'공정 시간 P_t (min)', ans:Pt, tol:0.02, unit:'min', show:f(Pt, 4)}],
+      solution:`<p>U = ${F0} × 10^(${f((TREF - TR)/10, 3)}) = ${f(U, 4)} min, f_h/U = ${f(r, 4)} → g = ${gs} °C. B = ${fh} × log(${jh} × ${f(TR - TI, 4)} / ${gs}) = ${f(B, 4)} min, P_t = ${f(B, 4)} − 0.42 × ${cut} = ${f(Pt, 4)} min</p>`};
+  }
+  return genFh();
+}
+const CONCEPTS = [
+  {grp:'hp', q:'전도 가열 식품(호박 퓨레)을 채운 원통 캔의 냉점은 어디인가?', o:['캔의 기하학적 중심', '캔 바닥 중심', '캔 옆면 바로 안쪽', '윗부분 헤드스페이스'], a:0, w:'움직이지 않는 식품은 열이 모든 면에서 전도로 들어오므로 가장 먼 곳, 즉 기하학적 중심이 가장 늦게 데워집니다.'},
+  {grp:'hp', q:'국물이 많은 대류 가열 식품의 냉점은 보통 어디에 있는가?', o:['중심축 위 바닥 쪽', '기하학적 중심', '캔 뚜껑 바로 아래', '옆면 가까이'], a:0, w:'데워진 액체가 벽을 따라 올라가고 가운데로 내려오므로, 중심축의 바닥 쪽이 가장 늦게 데워집니다.'},
+  {grp:'hp', q:'레토르트에 냉각수를 넣은 직후 냉점 온도는?', o:['잠시 동안 유지되거나 더 오른다', '즉시 냉각수 온도로 떨어진다', '레토르트와 같은 속도로 떨어진다', '0이 된다'], a:0, w:'중심은 표면의 변화를 늦게 느낍니다(냉각 지연). 이 동안의 치사율도 F₀에 더해집니다.'},
+  {grp:'hp', q:'같은 전도 가열 제품을 더 큰 캔에 담으면 f_h는?', o:['커진다 (가열이 느려진다)', '작아진다', '변하지 않는다', '0이 된다'], a:0, w:'f_h ∝ 1/[α((2.405/R)² + (π/H)²)] 이므로 R, H가 클수록 f_h가 커집니다.'},
+  {grp:'hp', q:'같은 크기의 캔에서 대류 가열 제품과 전도 가열 제품의 f_h를 비교하면?', o:['대류 가열 제품이 훨씬 작다', '전도 가열 제품이 더 작다', '항상 같다', '비교할 수 없다'], a:0, w:'대류는 내용물이 섞이며 열을 빨리 나르므로 가열이 빠르고 f_h가 작습니다.'},
+  {grp:'kin', q:'z값이 작은 미생물의 특징은?', o:['온도 변화에 민감하다', '온도에 둔감하다', '내열성이 항상 크다', 'D값이 항상 작다'], a:0, w:'조금만 온도를 올려도 D값이 10배 줄어든다는 뜻입니다.'},
+  {grp:'kin', q:'고온 단시간(HTST) 살균이 품질에 유리한 이유는?', o:['포자 사멸의 E_a가 품질 반응보다 커서 온도를 올리면 사멸이 훨씬 빨라지기 때문', '고온에서는 품질 반응이 멈추기 때문', '고온에서는 D값이 커지기 때문', 'z값이 온도에 따라 바뀌기 때문'], a:0, w:'포자 z ≈ 10 °C, 품질 z ≈ 25 ~ 40 °C. 같은 F₀를 더 높은 온도, 짧은 시간에 주면 품질 손실이 줄어듭니다.'},
+  {grp:'kin', q:'살균 후 log N = −3 의 의미는?', o:['용기 1000개 중 1개에 균이 살아남을 확률', '균이 −3개 남았다', '균이 1000개 남았다', '3분 더 가열해야 한다'], a:0, w:'미생물 수는 음수가 될 수 없으므로 확률로 해석합니다.'},
+  {grp:'f0', q:'F₀값의 정의로 옳은 것은?', o:['121.1 °C, z = 10 °C 기준으로 환산한 살균 시간(min)', '레토르트 유지 시간', '감소지수 n', '레토르트 온도까지 오르는 시간'], a:0, w:'공정의 살균 효과를 121.1 °C에서 몇 분 가열한 것과 같은지로 나타냅니다.'},
+  {grp:'f0', q:'12D 개념에서 C. botulinum (D₁₂₁.₁ = 0.21 min)의 최소 F₀는?', o:['2.52 min', '0.21 min', '12 min', '25.2 min'], a:0, w:'F₀ = 12 × 0.21 = 2.52 min.'},
+  {grp:'proc', q:'공식법에서 승온시간(CUT)의 42 %를 살균 온도로 보는 까닭은?', o:['승온 중의 살균 기여를 근사적으로 반영하려고 (Ball)', '레토르트가 42 °C에서 시작하므로', '냉각 시간을 빼려고', 'j_h를 1로 만들려고'], a:0, w:'그래서 보정 0점은 증기를 넣은 뒤 0.58 × CUT 이고, P_t = B − 0.42 CUT 입니다.'},
+  {grp:'proc', q:'일반법의 장점으로 옳은 것은?', o:['가열 곡선 모양에 대한 가정 없이 측정 데이터를 그대로 적분한다', '열침투 데이터가 필요 없다', '다른 레토르트 온도로 쉽게 바꿔 계산할 수 있다', '항상 공식법보다 짧은 공정 시간을 준다'], a:0, w:'대신 조건이 바뀌면 다시 측정하거나 데이터를 옮겨 계산해야 합니다. 조건 변경에 강한 것은 공식법입니다.'},
+];
+function genConcept(grp){
+  const pool = CONCEPTS.filter(c => !grp || c.grp === grp), c = rnd(pool), ord = shuffle(c.o.map((s, i) => [s, i]));
+  return {tag:'개념', title:'개념 확인', text:c.q, givens:[], stages:[{type:'choice', ask:'알맞은 것을 고르세요.', options:ord.map(x => x[0]), correct:ord.findIndex(x => x[1] === c.a), why:c.w}], solution:`<p>${c.w}</p>`};
+}
+
+/* ======================================================================
+   GAME + VIEW SWITCHING / INIT
+   ====================================================================== */
+const GAME = {score:0, streak:0, count:0, type:'all'};
+const GTYPES = [['all','전체'],['kin','사멸 · D · z'],['f0','F₀ · Eₐ · 치사율'],['proc','일반법 · 공식법'],['concept','개념']];
+const GGEN = {kin:[genKill, genD2, genD3, genZ], f0:[genF0, genEa, genL], proc:[genGM, genFh, genFM], concept:[() => genConcept()]};
+function genAny(){ const t = GAME.type === 'all' ? rnd(['kin', 'kin', 'f0', 'f0', 'proc', 'proc', 'concept']) : GAME.type; return rnd(GGEN[t])(); }
+let gamePlayer;
+function gameScore(){ $('#gScore').textContent = GAME.score; $('#gStreak').textContent = GAME.streak; $('#gCount').textContent = GAME.count; }
+
+const VIEWS = ['kill', 'dval', 'zval', 'f0', 'ea', 'lr', 'hp', 'gm', 'fm', 'game'];
+const PRAC = {};
+function showView(v){
+  if (!VIEWS.includes(v)) v = 'kill';
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
+  VIEWS.forEach(n => $('#view-' + n).hidden = n !== v);
+  requestAnimationFrame(() => {
+    if (PRAC[v] && !PRAC[v].started()) PRAC[v].load();
+    if (v === 'game' && !gamePlayer.started()) gamePlayer.load();
+    if (v === 'lr') LV.prog = 0;
+    REDRAW.forEach(fn => fn());
+    if (v === 'fm') animateDraw($('#fmScene2'), fmDraw2);
+  });
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.view; showView(b.dataset.view); });
+window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
+$('#bigBtn').onclick = e => { const on = !document.documentElement.classList.contains('big'); document.documentElement.classList.toggle('big', on); e.currentTarget.setAttribute('aria-pressed', on); setTimeout(() => REDRAW.forEach(fn => fn()), 60); };
+let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => REDRAW.forEach(fn => fn()), 120); });
+
+staticScene($('#dScene'), dDraw); staticScene($('#zScene'), zDraw); staticScene($('#sScene'), sDraw); staticScene($('#eScene'), eDraw);
+staticScene($('#lScene1'), lDraw1); staticScene($('#gmScene'), gmDraw); staticScene($('#fmScene1'), fmDraw1); staticScene($('#fmScene2'), fmDraw2);
+kBuild(); dBuild(); zBuild(); sBuild(); eBuild(); lBuild(); hBuild(); gmBuild(); fmBuild();
+kUpdate(); dGen(); zGen(); sUpdate(); eUpdate(); lUpdate(); hUpdate();
+PRAC.kill = Player($('#kPrac'), genKill);
+PRAC.dval = Player($('#dPrac'), () => rnd([genD2, genD3])());
+PRAC.zval = Player($('#zPrac'), genZ);
+PRAC.f0 = Player($('#sPrac'), () => Math.random() < 0.75 ? genF0() : genConcept('f0'));
+PRAC.ea = Player($('#ePrac'), genEa);
+PRAC.lr = Player($('#lPrac'), genL);
+PRAC.hp = Player($('#hPrac'), () => genConcept('hp'));
+PRAC.gm = Player($('#gmPrac'), genGM);
+PRAC.fm = Player($('#fmPrac'), () => rnd([genFh, genFM])());
+gamePlayer = Player($('#gamePlay'), genAny, clean => { GAME.count++; if (clean){ GAME.score += 10 + 2*GAME.streak; GAME.streak++; } else GAME.streak = 0; gameScore(); });
+$('#gTypes').innerHTML = GTYPES.map(([v, s]) => `<button data-v="${v}" aria-pressed="${v === 'all'}">${s}</button>`).join('');
+$('#gTypes').onclick = e => { const b = e.target.closest('button'); if (!b) return; GAME.type = b.dataset.v; $('#gTypes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); gamePlayer.load(); };
+loopScene('사멸 곡선', $('#kScene'), kDraw);
+loopScene('시간–치사율', $('#lScene2'), lDraw2);
+loopScene('열침투', $('#hScene'), hDraw);
+showView(location.hash.slice(1));
+</script>
+</body>
+</html>
